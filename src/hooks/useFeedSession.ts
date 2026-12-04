@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AxisEstimate, Clip, Decision } from "@/lib/types";
-import { REELS_PER_SESSION } from "@/lib/config";
 import { feedSource } from "@/lib/feed";
 import { resultsUrl } from "@/lib/shareLink";
+import type { StopProgress } from "@/lib/algorithm/stopping";
 import type { WatchStats } from "@/components/feed/ReelPlayer";
 
 /**
@@ -35,6 +35,7 @@ export function useFeedSession() {
   const [position, setPosition] = useState(0);
   const [lastDecision, setLastDecision] = useState<Decision | null>(null);
   const [live, setLive] = useState<LiveEstimate | null>(null);
+  const [progress, setProgress] = useState<StopProgress>({ fraction: 0, settled: 0 });
 
   // Refs mirror state for handlers that must not act on stale values (key spam, double submits).
   const phaseRef = useRef<FeedPhase>("loading");
@@ -61,6 +62,7 @@ export function useFeedSession() {
     const lastReaction = pendingReactionRef.current;
     pendingReactionRef.current = null;
     setLive((prev) => ({ estimate: result.estimate, previous: prev?.estimate ?? null, lastReaction }));
+    setProgress(result.progress);
     setClip(result.clip);
     setUpcoming(result.upcoming);
     setPosition(result.position);
@@ -72,6 +74,7 @@ export function useFeedSession() {
   const start = useCallback(async () => {
     setPhase("loading");
     setLive(null);
+    setProgress({ fraction: 0, settled: 0 });
     try {
       sessionIdRef.current = await feedSource.startSession();
       await loadNext();
@@ -117,7 +120,7 @@ export function useFeedSession() {
     clip,
     upcoming,
     position,
-    total: REELS_PER_SESSION,
+    progress,
     watchRef,
     lastDecision,
     live,

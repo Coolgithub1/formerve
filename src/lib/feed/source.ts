@@ -1,4 +1,5 @@
 import type { AxisEstimate, Clip, PersonalityResult, Reaction } from "@/lib/types";
+import type { StopProgress } from "@/lib/algorithm/stopping";
 
 export type NextClipResult =
   | {
@@ -8,6 +9,8 @@ export type NextClipResult =
       upcoming: Clip[];
       /** Estimate after all reactions so far; drives the live panel beside the feed. */
       estimate: AxisEstimate;
+      /** How close the quiz is to stopping (each letter settled = sure enough, or precisely in the middle). */
+      progress: StopProgress;
     }
   | { done: true };
 

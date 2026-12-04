@@ -41,7 +41,7 @@ export default function FeedPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-5 p-6">
       <div className="w-[min(45vh,420px)]">
-        <ProgressBar current={feed.position} total={feed.total} />
+        <ProgressBar current={feed.position} progress={feed.progress} />
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-5">

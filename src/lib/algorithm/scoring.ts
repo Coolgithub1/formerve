@@ -23,6 +23,30 @@ export function estimateAxes(model: UserModel): AxisEstimate {
   return { scores, ranges, gender: estimateGender(model) };
 }
 
+/** Standard normal CDF, via the Abramowitz–Stegun erf approximation (error < 1.5e-7). */
+function normalCdf(z: number): number {
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const erf = 1 - poly * Math.exp(-x * x);
+  return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+}
+
+/**
+ * How sure the model is of each letter, from 0.5 (coin flip) to ~1: the probability, under the
+ * model's Gaussian belief, that the true value is on the side the estimate leans toward.
+ */
+export function letterConfidence(model: UserModel): Record<Trait, number> {
+  return Object.fromEntries(
+    TRAITS.map((t) => [t, normalCdf(Math.abs(model.mean[t]) / Math.sqrt(model.variance[t]))]),
+  ) as Record<Trait, number>;
+}
+
+/** Confidence in the whole type = its least certain letter. The quiz stops when this reaches the target. */
+export function typeConfidence(model: UserModel): number {
+  return Math.min(...Object.values(letterConfidence(model)));
+}
+
 /** Gender lean as 0–100 (0 = guy, 100 = girl) with a likely range, same scale as the axes. */
 export function estimateGender(model: UserModel): GenderEstimate {
   const sd = Math.sqrt(model.genderVariance);

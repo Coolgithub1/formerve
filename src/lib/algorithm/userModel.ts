@@ -2,7 +2,7 @@ import { TRAITS, type Clip, type Reaction, type UserModel } from "@/lib/types";
 import { dot, fillVector } from "./traits";
 
 /** Uncertainty per trait before any reactions. */
-const PRIOR_VARIANCE = 0.3;
+export const PRIOR_VARIANCE = 0.3;
 
 /** How sharply a trait match turns into a like. Tuned with `npm run simulate`. */
 export const LIKE_SCALE = 2.5;

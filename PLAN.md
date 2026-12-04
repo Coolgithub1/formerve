@@ -7,7 +7,7 @@ read at the end, produced by our own algorithm.
 
 | Topic | Decision |
 |---|---|
-| Session length | **Up to 40 reels**: every clip when the catalog is smaller (now **27**, a curated set). No timer. |
+| Session length | **Stops when confident**: once every letter is ≥ 89% sure, or precisely in the middle (sd ≤ 0.2, shown as borderline). Never before 12 reels, never after 60 (or the catalog size, now **27**). No timer. Simulated on 1,000 clips: ~35 reels on average, 99% end on their own, and letters called at 89% are right ~93% of the time. Constants in `src/lib/config.ts`, rule in `src/lib/algorithm/stopping.ts`. |
 | Deciding | Like/dislike work **as soon as a reel appears** (the earlier 3-second lock was removed). Clip keeps looping until the user decides. |
 | Personality model | **Four letter axes** (E/I, S/N, T/F, J/P) → a **4-letter type** with our own 16 names. Never call it "MBTI" or "Myers-Briggs" (trademarks), and don't reuse other tests' type names. |
 | Live feedback | A panel beside the feed shows the type so far and moves the four bars after every reaction, with a tag like "E +8" on each axis that moved. Can be hidden. |
@@ -27,10 +27,11 @@ Everything runs in the browser (`src/lib/feed/localSource.ts`):
 2. The algorithm picks the next clip and sends the current estimate to the live panel.
 3. Reel plays. The user can like or dislike right away.
 4. The reaction `{ clipId, decision, reactionMs, position }` is added to the session.
-5. After 40 reactions the result is computed and the browser goes to a results link that
-   contains it (`src/lib/shareLink.ts`).
+5. Before each reel the stopping rule checks the confidence; once it's met (or at the max),
+   the result is computed and the browser goes to a results link that contains it
+   (`src/lib/shareLink.ts`). The progress bar fills as confidence climbs toward 89%.
 
-The user model is rebuilt from the session's reactions every time (40 items, cheap),
+The user model is rebuilt from the session's reactions every time (≤ 60 items, cheap),
 so the algorithm stays a set of pure functions that are easy to test and simulate.
 The feed only talks to the `FeedSource` interface, so a server-backed version can be
 added later without changing the UI.
@@ -79,7 +80,8 @@ retake). The same estimate is sent with every reel to drive the live panel.
 ## Build phases
 
 1. **Clip catalog** — placeholder clips + trait tags in `data/clips.json`. Needs
-   enough coverage: aim for 150+ real clips so 40 picks still leaves room to choose.
+   enough coverage: aim for 150+ real clips (ideally ~1,000) so a session still leaves room to choose.
+   With the current 27 the confidence stop is never reached; every session shows all 27.
    The simulation confirms this: with 48 clips the picking strategy makes no
    difference (nearly every clip gets shown); with 200, smart picking clearly
    beats random. Each trait also needs clips at both ends (e.g. Sensing clips,

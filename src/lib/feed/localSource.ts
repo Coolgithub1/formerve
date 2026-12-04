@@ -1,8 +1,9 @@
 import type { Clip, Reaction } from "@/lib/types";
-import { REELS_PER_SESSION, PRELOAD_COUNT } from "@/lib/config";
+import { PRELOAD_COUNT } from "@/lib/config";
 import { buildUserModel, reactionWeight } from "@/lib/algorithm/userModel";
 import { pickNextClip, rankClips } from "@/lib/algorithm/recommender";
-import { estimateAxes, scorePersonality } from "@/lib/algorithm/scoring";
+import { estimateAxes, scorePersonality, typeConfidence } from "@/lib/algorithm/scoring";
+import { stopProgress, stopReason } from "@/lib/algorithm/stopping";
 import clipsData from "../../../data/clips.json";
 import type { FeedSource, NextClipResult } from "./source";
 
@@ -31,14 +32,19 @@ export const localSource: FeedSource = {
     const reactions = reactionsFor(sessionId);
     const position = reactions.length;
     const model = buildUserModel(reactions, clipsById);
-    const clip = position < REELS_PER_SESSION ? pickNextClip(clips, model) : null;
-    if (!clip) return { done: true };
+    const confidence = typeConfidence(model); // logged for debugging
+    const reason = stopReason(position, model);
+    const clip = reason ? null : pickNextClip(clips, model);
+    if (!clip) {
+      console.debug(`[feed] done after ${position} reels: ${reason ?? "catalog ran out"}`, { confidence });
+      return { done: true };
+    }
 
-    console.debug(`[feed] reel ${position + 1}: ${clip.title}`, { mean: model.mean, bias: model.bias });
+    console.debug(`[feed] reel ${position + 1}: ${clip.title}`, { mean: model.mean, bias: model.bias, confidence });
     const upcoming = rankClips(clips, model, "probe")
       .filter((c) => c.id !== clip.id)
       .slice(0, PRELOAD_COUNT);
-    return { done: false, clip, position, upcoming, estimate: estimateAxes(model) };
+    return { done: false, clip, position, upcoming, estimate: estimateAxes(model), progress: stopProgress(model) };
   },
 
   async sendReaction(sessionId, reaction) {

@@ -1,19 +1,21 @@
 // Simulated users: the main way to check the algorithm actually works.
 // Run with: npm run simulate
 //
-// Each fake user has a hidden personality. They watch a 40-reel session, liking clips
-// with a probability that depends on how well the clip matches them (plus noise), and
-// at the end we compare the algorithm's estimate with the hidden truth.
+// Each fake user has a hidden personality. They scroll until the stopping rule ends the quiz
+// (every letter at the confidence target, min/max reels), liking clips with a probability that
+// depends on how well the clip matches them (plus noise). At the end we compare the
+// algorithm's estimate with the hidden truth, and check whether "89% sure" is really 89% right.
 //
 // Caveat: fake users follow a model close to the one the algorithm assumes, so these
 // numbers are an upper bound. Real people are noisier; playtests are the real check.
 
 import { TRAITS, type Clip, type Trait, type TraitVector } from "@/lib/types";
-import { REELS_PER_SESSION } from "@/lib/config";
+import { CONFIDENCE_TARGET, SETTLED_SD } from "@/lib/config";
 import { applyReaction, emptyUserModel } from "@/lib/algorithm/userModel";
 import { pickNextClip } from "@/lib/algorithm/recommender";
 import { typeCode } from "@/lib/algorithm/personalityTypes";
-import { toDisplayScore } from "@/lib/algorithm/scoring";
+import { letterConfidence, toDisplayScore } from "@/lib/algorithm/scoring";
+import { stopReason, type StopRule } from "@/lib/algorithm/stopping";
 import { dot } from "@/lib/algorithm/traits";
 import placeholderClips from "../../data/clips.json";
 
@@ -93,20 +95,34 @@ const withoutTiming = <T extends { reactionMs: number; watchFraction?: number }>
 // --- one strategy over many users ---
 type Strategy = { name: string; probeRatio: number | "random"; ignoreTiming?: boolean };
 
-function evaluate(catalog: Clip[], strategy: Strategy) {
+/** The app's stopping rule, with the max capped by catalog size (as in src/lib/config.ts). */
+const ruleFor = (catalog: Clip[], target = CONFIDENCE_TARGET, settledSd = SETTLED_SD): StopRule => ({
+  target,
+  settledSd,
+  minReels: Math.min(12, catalog.length),
+  maxReels: Math.min(60, catalog.length),
+});
+
+function evaluate(catalog: Clip[], strategy: Strategy, rule: StopRule = ruleFor(catalog)) {
   const random = mulberry32(SEED);
   let absErrorPoints = 0;
   let letterHits = 0;
   let typeHits = 0;
   let likes = 0;
   let shown = 0;
+  let confidentStops = 0;
+  let confidentLetters = 0;
+  let confidentLetterHits = 0;
   const pairs: [number, number][] = [];
 
   for (let u = 0; u < USERS; u++) {
     const user = fakeUser(random);
     let model = emptyUserModel();
+    let reason: string | null = null;
 
-    for (let position = 0; position < REELS_PER_SESSION; position++) {
+    for (let position = 0; ; position++) {
+      reason = stopReason(position, model, rule);
+      if (reason) break;
       const clip =
         strategy.probeRatio === "random"
           ? pickNextClip(catalog, model, { probeRatio: 1, topN: catalog.length, random })
@@ -127,15 +143,30 @@ function evaluate(catalog: Clip[], strategy: Strategy) {
     const truth = typeCode(user.personality);
     letterHits += [...ours].filter((letter, i) => letter === truth[i]).length;
     if (ours === truth) typeHits++;
+
+    // Calibration: when the quiz stopped because it was confident, how often were those letters right?
+    if (reason === "confident") {
+      confidentStops++;
+      const conf = letterConfidence(model);
+      TRAITS.forEach((t, i) => {
+        if (conf[t] >= rule.target) {
+          confidentLetters++;
+          if (ours[i] === truth[i]) confidentLetterHits++;
+        }
+      });
+    }
   }
 
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
   return {
     strategy: strategy.name,
+    "avg reels": +(shown / USERS).toFixed(1),
+    "stopped confident": pct(confidentStops / USERS),
+    "letters right": pct(letterHits / (USERS * TRAITS.length)),
+    "all 4 right": pct(typeHits / USERS),
+    "letters right when confident": confidentLetters ? pct(confidentLetterHits / confidentLetters) : "—",
     "avg error (0-100 pts)": +(absErrorPoints / (USERS * TRAITS.length)).toFixed(1),
-    correlation: +correlation(pairs).toFixed(2),
-    "letters right": `${Math.round((letterHits / (USERS * TRAITS.length)) * 100)}%`,
-    "all 4 right": `${Math.round((typeHits / USERS) * 100)}%`,
-    "like rate": `${Math.round((likes / shown) * 100)}%`,
+    "like rate": pct(likes / shown),
   };
 }
 
@@ -163,12 +194,25 @@ const STRATEGIES: Strategy[] = [
 ];
 
 const catalogs: [string, Clip[]][] = [
+  ["Synthetic catalog (1,000 clips)", syntheticCatalog(1000, mulberry32(SEED + 1))],
   ["Synthetic catalog (200 clips)", syntheticCatalog(200, mulberry32(SEED + 1))],
   [`Real catalog, data/clips.json (${placeholderClips.length} clips)`, placeholderClips as Clip[]],
 ];
 
-console.log(`${USERS} simulated users, ${REELS_PER_SESSION} reels each\n`);
+const TARGETS = [0.8, 0.85, CONFIDENCE_TARGET, 0.95];
+const current: Strategy = { name: "70% probe (current)", probeRatio: 0.7 };
+
+console.log(`${USERS} simulated users. Stops when every letter reaches the target (min 12 reels, max 60).\n`);
 for (const [name, catalog] of catalogs) {
-  console.log(name);
+  console.log(`${name}: picking strategies, target ${CONFIDENCE_TARGET}`);
   console.table(STRATEGIES.map((s) => evaluate(catalog, s)));
+  console.log(`${name}: confidence targets`);
+  console.table(TARGETS.map((target) => ({ target, ...evaluate(catalog, current, ruleFor(catalog, target)) })));
+  console.log(`${name}: "settled in the middle" precision (target ${CONFIDENCE_TARGET})`);
+  console.table(
+    [0, 0.15, 0.2, 0.25].map((sd) => ({
+      "settled sd": sd === 0 ? "off (confidence only)" : sd,
+      ...evaluate(catalog, current, ruleFor(catalog, CONFIDENCE_TARGET, sd)),
+    })),
+  );
 }
