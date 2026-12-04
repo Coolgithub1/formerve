@@ -1,0 +1,266 @@
+{
+  "_about": "Category codes from data/TAGGING.md (sections 3 and 3b) as data, for the auto-tagger. Weights are each category's research-based cap: a 'strong' fit gets the cap, a 'partial' fit half of it. Negative = I / S / T / J / guy. 'quota' is how many reels of this kind to collect: 1,000 in total across all 26 content categories (gender-signal codes come along with them, so they have no quota of their own). See data/COLLECTING.md. Keep in sync with TAGGING.md.",
+  "categories": [
+    {
+      "code": "ART",
+      "name": "Abstract, surreal, unusual art and visuals",
+      "weights": {
+        "intuition": 0.9
+      },
+      "quota": 40
+    },
+    {
+      "code": "IDEAS",
+      "name": "Philosophy, big ideas, documentaries, sci-fi, books and literary culture",
+      "weights": {
+        "intuition": 0.9
+      },
+      "quota": 45
+    },
+    {
+      "code": "MEDITATE",
+      "name": "Meditation, mindfulness, breathing exercises",
+      "weights": {
+        "intuition": 0.6,
+        "extraversion": -0.6
+      },
+      "quota": 25
+    },
+    {
+      "code": "ABSURD",
+      "name": "Absurd, nonsense, surreal humor",
+      "weights": {
+        "intuition": 0.6
+      },
+      "quota": 40
+    },
+    {
+      "code": "PUNCHLINE",
+      "name": "Classic setup-and-punchline jokes and skits",
+      "weights": {
+        "intuition": -0.4
+      },
+      "quota": 55
+    },
+    {
+      "code": "NOVEL",
+      "name": "New places, travel, unfamiliar food (unfamiliar to the viewer)",
+      "weights": {
+        "intuition": 0.4
+      },
+      "quota": 30
+    },
+    {
+      "code": "ROUTINE",
+      "name": "Familiar routines, traditions, practical everyday content, how-tos",
+      "weights": {
+        "intuition": -0.3
+      },
+      "quota": 55
+    },
+    {
+      "code": "PARTY",
+      "name": "Parties, festivals, weddings, crowds, hype, upbeat dance/pop/hip-hop",
+      "weights": {
+        "extraversion": 0.6,
+        "perceiving": 0.4
+      },
+      "quota": 45
+    },
+    {
+      "code": "REALITY",
+      "name": "Reality-TV personalities, relationship drama, gossip",
+      "weights": {
+        "extraversion": 0.4,
+        "perceiving": 0.3
+      },
+      "quota": 30
+    },
+    {
+      "code": "SOCIAL",
+      "name": "Group activities, friend groups, public celebrations, talking to strangers",
+      "weights": {
+        "extraversion": 0.6
+      },
+      "quota": 35
+    },
+    {
+      "code": "COMEDY",
+      "name": "Stand-up and general comedy that is not absurd and not a classic punchline",
+      "weights": {
+        "extraversion": 0.3
+      },
+      "quota": 20
+    },
+    {
+      "code": "CALM",
+      "name": "Calm, solitary, quiet scenes; introvert-relatable posts",
+      "weights": {
+        "extraversion": -0.6
+      },
+      "quota": 55
+    },
+    {
+      "code": "MELLOW",
+      "name": "Mellow, reflective or sad music and moods (piano covers, lo-fi, night thoughts)",
+      "weights": {
+        "intuition": 0.5,
+        "extraversion": -0.3
+      },
+      "quota": 30
+    },
+    {
+      "code": "TECH",
+      "name": "Science, technology, strategy games like chess, skilled gaming",
+      "weights": {
+        "extraversion": -0.4,
+        "intuition": 0.3
+      },
+      "quota": 40
+    },
+    {
+      "code": "THRILL",
+      "name": "Extreme sports, speed, danger, adrenaline",
+      "weights": {
+        "perceiving": 0.5,
+        "extraversion": 0.4,
+        "intuition": 0.2
+      },
+      "gender": -0.4,
+      "quota": 40
+    },
+    {
+      "code": "CRUDE",
+      "name": "Pranks, hidden camera, roasts, crude or disparaging humor",
+      "weights": {
+        "perceiving": 0.5,
+        "feeling": -0.3
+      },
+      "gender": -0.3,
+      "quota": 40
+    },
+    {
+      "code": "CUTE",
+      "name": "Cute animals",
+      "weights": {
+        "feeling": 0.6,
+        "extraversion": -0.2
+      },
+      "gender": 0.3,
+      "quota": 45
+    },
+    {
+      "code": "KIND",
+      "name": "Kindness, helping, rescues, hugs, sentimental moments",
+      "weights": {
+        "feeling": 0.5
+      },
+      "implies": [
+        "SENTIMENT"
+      ],
+      "quota": 55
+    },
+    {
+      "code": "ROMANCE",
+      "name": "Romance and love stories",
+      "weights": {
+        "feeling": 0.2
+      },
+      "implies": [
+        "SENTIMENT"
+      ],
+      "quota": 20
+    },
+    {
+      "code": "DEBATE",
+      "name": "Blunt debates, hot takes, harsh honest reviews, arguing a point",
+      "weights": {
+        "feeling": -0.3
+      },
+      "quota": 110
+    },
+    {
+      "code": "ORDER",
+      "name": "Organizing, cleaning, planners, budgeting, routines done precisely, minimalist or ordered spaces",
+      "weights": {
+        "perceiving": -0.6
+      },
+      "quota": 60
+    },
+    {
+      "code": "FITNESS",
+      "name": "Gym, training, workout motivation, protein meals",
+      "weights": {
+        "perceiving": -0.3,
+        "extraversion": 0.3
+      },
+      "gender": -0.3,
+      "quota": 30
+    },
+    {
+      "code": "HORROR",
+      "name": "Horror and morbid topics",
+      "weights": {},
+      "quota": 15
+    },
+    {
+      "code": "DARK",
+      "name": "Dark humor",
+      "weights": {},
+      "quota": 15
+    },
+    {
+      "code": "NEURO",
+      "name": "Anxiety, overthinking, mental-health content",
+      "weights": {},
+      "quota": 15
+    },
+    {
+      "code": "UNKNOWN",
+      "name": "A topic none of the other categories covers (e.g. conspiracy deep-dives)",
+      "weights": {},
+      "quota": 10
+    },
+    {
+      "code": "BEAUTY",
+      "name": "Gender signal: makeup, skincare, hair, glow-ups",
+      "weights": {},
+      "gender": 0.9,
+      "quota": 0
+    },
+    {
+      "code": "CLEAN",
+      "name": "Gender signal: cleaning, cleaning motivation, home resets",
+      "weights": {},
+      "gender": 0.6,
+      "quota": 0
+    },
+    {
+      "code": "INSPO",
+      "name": "Gender signal: aesthetic lifestyle inspo (study/productivity aesthetic, cozy setups, travel montages, home cooking, fashion shopping)",
+      "weights": {},
+      "gender": 0.5,
+      "quota": 0
+    },
+    {
+      "code": "SENTIMENT",
+      "name": "Gender signal: kindness, hugs, romance, sentimental moments",
+      "weights": {},
+      "gender": 0.3,
+      "quota": 0
+    },
+    {
+      "code": "GAMING",
+      "name": "Gender signal: gaming and game footage",
+      "weights": {},
+      "gender": -0.6,
+      "quota": 0
+    },
+    {
+      "code": "FINANCE",
+      "name": "Money tips, budgeting, deals (no gender evidence)",
+      "weights": {},
+      "quota": 0
+    }
+  ]
+}

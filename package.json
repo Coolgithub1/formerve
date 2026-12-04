@@ -7,7 +7,9 @@
     "build": "next build",
     "lint": "next lint",
     "test": "vitest",
-    "simulate": "tsx tests/algorithm/simulate.ts"
+    "simulate": "tsx tests/algorithm/simulate.ts",
+    "autotag": "tsx tools/autotag/autotag.ts",
+    "autotag:merge": "tsx tools/autotag/merge.ts"
   },
   "dependencies": {
     "next": "^15.3.0",
@@ -15,6 +17,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.1.0",
@@ -22,6 +25,7 @@
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0",
-    "vitest": "^3.1.0"
+    "vitest": "^3.1.0",
+    "zod": "^4.6.7"
   }
 }

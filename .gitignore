@@ -7,3 +7,7 @@ next-env.d.ts
 # Local-only: editor/agent settings, and an unrelated folder that isn't part of this site
 .claude/
 studyflow-case-study/
+
+# Auto-tagger working files
+downloads/
+.autotag-cache/

@@ -2,7 +2,7 @@
 
 **Try it live: <https://coolgithub1.github.io/formerve/>**
 
-Scroll up to 40 reels (currently 27 curated TikToks), like or dislike each one, and get your
+Like or dislike reels (currently 27 curated TikToks) until the algorithm is 89% sure of each letter, then get your
 four-letter personality type at the end, plus a separate guy/girl lean, with the bars updating live as you go.
 See [PLAN.md](PLAN.md) for the design and decisions.
 
@@ -29,6 +29,16 @@ This writes the whole site to `out/`. Upload that folder to any static host
 
 ## Adding real clips
 
+**Many clips (the ~1,000-reel plan):** download them with yt-dlp and let the auto-tagger
+sort them into categories and weight them from the research caps. Full guide, with
+per-category quotas: [data/COLLECTING.md](data/COLLECTING.md).
+
+```bash
+npm run autotag -- --in downloads --limit 20
+```
+
+**A few clips by hand:**
+
 1. Put vertical (9:16) videos in `public/clips/`.
 2. In `data/clips.json`, set each clip's `src` (e.g. `"/clips/skydive.mp4"`), `poster`, tags, its four axis
    values, and its `gender` value (−1 guy-leaning to +1 girl-leaning; see `data/TAGGING.md` section 3b).
@@ -47,4 +57,6 @@ Clips with `"src": null` show as colored placeholder cards.
 - `src/lib/feed/`: runs a quiz session in the browser
 - `src/lib/shareLink.ts`: puts a result into a link and reads it back
 - `src/app/feed/`: the reel feed; `src/app/results/`: the results page
+- `tools/autotag/`: the auto-tagger (frames + caption → categories via Claude → weights) and the merge step
+- `data/categories.json`: category codes with their research caps and quotas (mirrors `data/TAGGING.md`)
 - `tests/`: unit tests + `algorithm/simulate.ts`

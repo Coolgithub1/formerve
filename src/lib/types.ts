@@ -26,6 +26,23 @@ export interface Clip {
   gender?: number;
   /** "contain" for clips that aren't 9:16 (landscape/square), so their on-screen text isn't cropped. */
   fit?: "cover" | "contain";
+  /**
+   * Set on auto-tagged clips: the categories the tagger chose. Their traits and gender are then
+   * computed from these (src/lib/algorithm/categories.ts) and a test checks they match.
+   * Hand-tagged clips leave this out and keep their reasoning in data/TAGGING.md section 4.
+   */
+  categories?: ClipCategory[];
+  /** Auto-tagged clips: one-line reasoning from the tagger, for review. */
+  reason?: string;
+  /** Where the clip came from (e.g. its TikTok URL), for credits and permission records. */
+  source?: string;
+}
+
+export interface ClipCategory {
+  /** A code from data/categories.json, e.g. "CUTE". */
+  code: string;
+  /** "strong" = what the clip is mainly about (full cap); "partial" = a secondary element (half). */
+  fit: "strong" | "partial";
 }
 
 export type Decision = "like" | "dislike";
