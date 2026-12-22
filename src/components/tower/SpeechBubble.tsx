@@ -2,6 +2,8 @@
 // shadow and a halftone wash, its tail pointing at whoever is talking. The words pop in a beat
 // at a time (timed to the thumb's mustache) and keep bobbing, and the bubble floats.
 
+import { fitFontSize } from "./fitText";
+
 /** The bubble's own drawing space; its tail tip is at TIP. */
 const VIEW = { w: 400, h: 300 };
 const TIP = { x: 18, y: 292 };
@@ -43,7 +45,7 @@ export function SpeechBubble({
   tip: { x: number; y: number };
   /** The bubble's width, as a fraction of the frame. */
   width: number;
-  /** Letter size, as a percentage of the bubble's width. */
+  /** Letter size, as a percentage of the bubble's width; made smaller if the words wouldn't fit. */
   fontSize: number;
   /** Shrinks back into its tail. */
   leaving?: boolean;
@@ -53,6 +55,8 @@ export function SpeechBubble({
   const height = (width * VIEW.h) / VIEW.w;
   const left = tip.x - (TIP.x / VIEW.w) * width;
   const top = tip.y - (TIP.y / VIEW.h) * height;
+  const lines = tokens.map((t) => t.text).join("").split("\n");
+  const size = fitFontSize(lines, fontSize);
   let n = 0;
 
   return (
@@ -82,7 +86,7 @@ export function SpeechBubble({
         <path d={PATH} fill="url(#bubble-dots)" opacity="0.18" />
         <path d={PATH} fill="none" stroke="#1a110a" strokeWidth="6" strokeLinejoin="round" />
       </svg>
-      <p className="speech-bubble-text absolute" style={{ fontSize: `${fontSize}cqw` }}>
+      <p className="speech-bubble-text absolute" style={{ fontSize: `${size}cqw` }}>
         <span className="block text-center">
           {tokens.map((token, ti) =>
             token.text === "\n" ? (

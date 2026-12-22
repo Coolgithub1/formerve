@@ -12,6 +12,7 @@ import { LampGlow } from "./LampGlow";
 import { DOSSIER, LAMP, TELESCOPE, roomRectStyle } from "./roomProps";
 import { TelescopeView } from "./TelescopeView";
 import { SpeechBubble, type Token } from "./SpeechBubble";
+import { fitText, loadLettering } from "./fitText";
 import { ClaimSlip } from "./ClaimSlip";
 import { ReplyCards } from "./ReplyCards";
 import { TypePicker } from "./TypePicker";
@@ -118,12 +119,11 @@ const WHISPER_TIP = { x: inFrame(ROOM_SHOT, MUSTACHE_UV).x + 0.035, y: inFrame(R
 
 const SHOTS: Record<ShotKind, Shot> = { closer: CLOSER_SHOT, close: CLOSE_SHOT, wide: WIDE_SHOT };
 const BLURS: Record<ShotKind, number> = { closer: CLOSE_BLUR, close: CLOSE_BLUR, wide: WIDE_BLUR };
-/** His speech bubble in each shot: its width (of the frame), how many letters to a line, and
- * where its tail goes from his mustache. */
-const BUBBLE: Record<ShotKind, { width: number; wrap: number; dx: number; dy: number }> = {
-  closer: { width: 0.38, wrap: 16, dx: 0.15, dy: -0.04 },
-  close: { width: 0.38, wrap: 16, dx: 0.14, dy: -0.02 },
-  wide: { width: 0.46, wrap: 19, dx: 0.09, dy: -0.03 },
+/** His speech bubble in each shot: its width (of the frame) and where its tail goes from his mustache. */
+const BUBBLE: Record<ShotKind, { width: number; dx: number; dy: number }> = {
+  closer: { width: 0.38, dx: 0.15, dy: -0.04 },
+  close: { width: 0.38, dx: 0.14, dy: -0.02 },
+  wide: { width: 0.46, dx: 0.09, dy: -0.03 },
 };
 
 /** One page of talk, laid out: a token per letter (each with the moment it's typed), the moments
@@ -139,17 +139,7 @@ type Page = {
 };
 function layoutPage(text: string, kind: ShotKind): Page {
   const b = BUBBLE[kind];
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    if (line && (line + " " + word).length > b.wrap) {
-      lines.push(line);
-      line = word;
-    } else line = line ? line + " " + word : word;
-  }
-  if (line) lines.push(line);
-  const longest = Math.max(4, ...lines.map((l) => l.length));
-  const fontSize = Math.min(14.5, 78 / (longest * 0.62), 40 / (lines.length * 1.12));
+  const { lines, fontSize } = fitText(text, 14.5);
   // the last word of a question goes up at the end
   const questionFrom = text.endsWith("?") ? text.lastIndexOf(" ") : Infinity;
   const tokens: Token[] = [];
@@ -359,6 +349,9 @@ export function TowerRoom() {
   const [panel, setPanel] = useState<"choices" | "picker" | null>(null);
   const [claimed, setClaimed] = useState<string | null>(null);
   const [coatOpen, setCoatOpen] = useState(false);
+
+  // his lettering must be loaded before his first word, so his bubbles can be measured for it
+  useEffect(loadLettering, []);
 
   useEffect(() => {
     router.prefetch("/feed/");
