@@ -28,9 +28,9 @@ export function ResultsView() {
   if (!result) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="text-2xl font-semibold">This result link doesn&apos;t work</h1>
-        <p className="max-w-md opacity-60">It may be incomplete or have been changed. Take the quiz to get your own.</p>
-        <Link href="/feed" className="mt-2 rounded-full bg-white px-6 py-3 font-semibold text-black">
+        <h1 className="text-4xl leading-none">This result link doesn&apos;t work</h1>
+        <p className="max-w-md text-lg leading-tight">It may be incomplete or have been changed. Take the quiz to get your own.</p>
+        <Link href="/feed" className="mt-2 border-2 border-ink bg-ink px-6 py-3 text-xl text-sheet">
           Take the quiz
         </Link>
       </main>
@@ -45,15 +45,15 @@ export function ResultsView() {
       <section className="after-receipt flex flex-col gap-6 lg:sticky lg:top-10">
         <ShareActions result={result} onShare={copyLink} shared={shared} />
         <div>
-          <h2 className="text-xl font-semibold">Your four letters</h2>
-          <p className="mt-1 text-sm opacity-60">
-            Based on {result.total} reels ({result.liked} liked). The shaded band is the likely range; narrower means
+          <h2 className="text-4xl leading-none">Your four letters</h2>
+          <p className="mt-2 text-lg leading-tight">
+            Based on {result.total} reels ({result.liked} liked). The bracket is the likely range; narrower means
             we&apos;re more sure.
           </p>
         </div>
         <TraitChart result={result} />
         <SelfReportCheck ourCode={result.type.code} />
-        <p className="text-xs opacity-40">Just for fun. Not a psychological or clinical assessment.</p>
+        <p className="text-base leading-tight">Just for fun. Not a psychological or clinical assessment.</p>
       </section>
     </main>
   );

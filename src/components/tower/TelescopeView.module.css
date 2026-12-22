@@ -154,20 +154,20 @@
   padding: 6px 14px;
   border: 0;
   background: none;
-  font: italic 13px/1.2 Georgia, "Times New Roman", serif;
+  font: 13px/1.2 var(--font-receipt);
   letter-spacing: 0.08em;
-  color: rgba(214, 190, 150, 0.55);
+  color: rgba(255, 255, 255, 0.75);
   cursor: pointer;
   animation: caption-in 1s 1.8s ease-out both;
 }
 
 .close:hover,
 .close:focus-visible {
-  color: rgba(236, 214, 172, 0.9);
+  color: #fff;
 }
 
 .close:focus-visible {
-  outline: 1px solid rgba(214, 190, 150, 0.5);
+  outline: 1px solid rgba(255, 255, 255, 0.6);
   outline-offset: 2px;
 }
 

@@ -10,13 +10,13 @@ interface Props {
   onDecide: (decision: Decision) => void;
 }
 
-const VARIANTS: Record<Decision, { label: string; key: string; icon: string; color: string }> = {
-  dislike: { label: "Dislike", key: "←", icon: "✕", color: "hover:bg-rose-500/90 data-[chosen=true]:bg-rose-500" },
-  like: { label: "Like", key: "→", icon: "♥", color: "hover:bg-emerald-500/90 data-[chosen=true]:bg-emerald-500" },
+const VARIANTS: Record<Decision, { label: string; key: string; icon: string }> = {
+  dislike: { label: "Dislike", key: "←", icon: "✕\uFE0E" },
+  like: { label: "Like", key: "→", icon: "♥\uFE0E" },
 };
 
 // Sits beside the reel (dislike on the left, like on the right, matching the arrow keys).
-// Dimmed only while the next reel is loading.
+// The chosen one is inked in while the next reel loads.
 export function DecisionButton({ decision, enabled, chosen, onDecide }: Props) {
   const v = VARIANTS[decision];
   return (
@@ -27,12 +27,13 @@ export function DecisionButton({ decision, enabled, chosen, onDecide }: Props) {
         disabled={!enabled}
         data-chosen={chosen}
         onClick={() => onDecide(decision)}
-        className={`flex h-20 w-20 items-center justify-center rounded-full border border-white/20 bg-white/10 text-3xl transition-all duration-200 enabled:cursor-pointer enabled:hover:scale-105 disabled:cursor-not-allowed disabled:opacity-25 data-[chosen=true]:scale-110 data-[chosen=true]:opacity-100 ${v.color}`}
+        data-perch="button"
+        className="flex h-20 w-20 items-center justify-center border-2 border-ink bg-sheet text-4xl transition-all duration-150 enabled:cursor-pointer enabled:hover:bg-ink enabled:hover:text-sheet disabled:cursor-not-allowed data-[chosen=true]:scale-110 data-[chosen=true]:bg-ink data-[chosen=true]:text-sheet"
       >
         {v.icon}
       </button>
-      <span className="text-sm opacity-60">
-        {v.label} <kbd className="ml-1 rounded border border-white/20 px-1.5 py-0.5 text-xs">{v.key}</kbd>
+      <span className="text-lg leading-none">
+        {v.label} <kbd className="ml-1 border border-ink px-1.5 text-base">{v.key}</kbd>
       </span>
     </div>
   );

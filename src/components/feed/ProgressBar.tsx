@@ -1,4 +1,5 @@
 import { CONFIDENCE_TARGET } from "@/lib/config";
+import { ReceiptBar } from "@/components/receipt/StatRow";
 import type { StopProgress } from "@/lib/algorithm/stopping";
 
 interface Props {
@@ -12,13 +13,8 @@ interface Props {
 export function ProgressBar({ current, progress }: Props) {
   return (
     <div className="w-full">
-      <div className="h-1 w-full overflow-hidden rounded bg-white/10">
-        <div
-          className="h-full rounded bg-white transition-[width] duration-300"
-          style={{ width: `${progress.fraction * 100}%` }}
-        />
-      </div>
-      <p className="mt-2 text-center text-sm opacity-60" title={`A letter counts once it's ${Math.round(CONFIDENCE_TARGET * 100)}% sure`}>
+      <ReceiptBar from={0} to={progress.fraction * 100} />
+      <p className="mt-2 text-center text-lg leading-none" title={`A letter counts once it's ${Math.round(CONFIDENCE_TARGET * 100)}% sure`}>
         Reel {current + 1} · {progress.settled} of 4 letters sure
       </p>
     </div>

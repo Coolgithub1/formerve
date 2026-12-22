@@ -56,14 +56,14 @@ export function InstagramShareButton({ result }: { result: PersonalityResult }) 
         type="button"
         onClick={share}
         disabled={!file}
-        className="cursor-pointer rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600 px-5 py-2.5 font-semibold text-white transition hover:scale-105 disabled:cursor-wait disabled:opacity-60"
+        className="cursor-pointer border-2 border-ink px-5 py-2 text-xl leading-tight transition-colors bg-sheet hover:bg-ink hover:text-sheet disabled:cursor-wait disabled:opacity-60"
       >
         {status === "preparing" ? "Making your story…" : "Share to Instagram"}
       </button>
       {status === "saved" && (
-        <p className="max-w-56 text-xs opacity-80">Story image saved. Open Instagram on your phone and add it to your story.</p>
+        <p className="max-w-56 text-base leading-tight">Story image saved. Open Instagram on your phone and add it to your story.</p>
       )}
-      {status === "error" && <p className="text-xs opacity-80">Couldn&apos;t make the image on this browser.</p>}
+      {status === "error" && <p className="text-base leading-tight">Couldn&apos;t make the image on this browser.</p>}
     </div>
   );
 }

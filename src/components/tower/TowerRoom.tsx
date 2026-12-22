@@ -12,7 +12,7 @@ import { LampGlow } from "./LampGlow";
 import { DOSSIER, LAMP, TELESCOPE, roomRectStyle } from "./roomProps";
 import { TelescopeView } from "./TelescopeView";
 import { SpeechBubble, type Token } from "./SpeechBubble";
-import { fitText, loadLettering } from "./fitText";
+import { typeOut, type TypedText } from "./typing";
 import { ClaimSlip } from "./ClaimSlip";
 import { ReplyCards } from "./ReplyCards";
 import { TypePicker } from "./TypePicker";
@@ -61,9 +61,6 @@ const SHAKE_END = 0.8; // focus pulls off him, the camera shakes
 const ZOOM_START = 0.8;
 const ZOOM_END = 2.6; // eased in and out
 const HELLO_AT = 2.75; // "Ello Der'!"
-/** His talk: seconds per letter, and extra pauses after punctuation. */
-const PER_LETTER = 0.045;
-const PAUSE: Record<string, number> = { ".": 0.22, "!": 0.22, "?": 0.22, ",": 0.1, "…": 0.32 };
 /** How long the camera takes to move to a new line's shot. */
 const SHOT_EASE = 0.9;
 const WIDE_EASE = 1.4;
@@ -126,42 +123,12 @@ const BUBBLE: Record<ShotKind, { width: number; dx: number; dy: number }> = {
   wide: { width: 0.46, dx: 0.09, dy: -0.03 },
 };
 
-/** One page of talk, laid out: a token per letter (each with the moment it's typed), the moments
- * his mustache moves (each word), how long it takes, and the bubble's size and place. */
-type Page = {
-  tokens: Token[];
-  letters: { at: number; ch: string; question: boolean }[];
-  beats: number[];
-  duration: number;
-  fontSize: number;
-  width: number;
-  tip: { x: number; y: number };
-};
+/** One page of talk, laid out: how it's typed, and the bubble's size and place. */
+type Page = TypedText & { width: number; tip: { x: number; y: number } };
 function layoutPage(text: string, kind: ShotKind): Page {
   const b = BUBBLE[kind];
-  const { lines, fontSize } = fitText(text, 14.5);
-  // the last word of a question goes up at the end
-  const questionFrom = text.endsWith("?") ? text.lastIndexOf(" ") : Infinity;
-  const tokens: Token[] = [];
-  const letters: Page["letters"] = [];
-  const beats: number[] = [];
-  let t = 0;
-  let index = 0;
-  lines.forEach((l, li) => {
-    if (li) {
-      tokens.push({ text: "\n" });
-      index++;
-    }
-    [...l].forEach((ch, ci) => {
-      if (ch !== " " && (ci === 0 || l[ci - 1] === " ")) beats.push(t);
-      tokens.push({ text: ch, at: t });
-      letters.push({ at: t, ch, question: index >= questionFrom });
-      t += PER_LETTER + (PAUSE[ch] ?? 0);
-      index++;
-    });
-  });
   const m = inFrame(SHOTS[kind], MUSTACHE_UV);
-  return { tokens, letters, beats, duration: t, fontSize, width: b.width, tip: { x: m.x + b.dx, y: m.y + b.dy } };
+  return { ...typeOut(text), width: b.width, tip: { x: m.x + b.dx, y: m.y + b.dy } };
 }
 
 /** Where his talk is: the line and page, when they started, and where the camera was. */
@@ -351,7 +318,6 @@ export function TowerRoom() {
   const [coatOpen, setCoatOpen] = useState(false);
 
   // his lettering must be loaded before his first word, so his bubbles can be measured for it
-  useEffect(loadLettering, []);
 
   useEffect(() => {
     router.prefetch("/feed/");
@@ -903,9 +869,9 @@ export function TowerRoom() {
           </>
         )}
         {act === "idle" && whisper !== null && (
-          <SpeechBubble key={whisper} tokens={WHISPERS[whisper]} tip={WHISPER_TIP} width={0.17} fontSize={whisper ? 15 : 19} />
+          <SpeechBubble key={whisper} tokens={WHISPERS[whisper]} tip={WHISPER_TIP} width={0.17} fontSize={24} />
         )}
-        {act === "hello" && <SpeechBubble tokens={HELLO} tip={HELLO_TIP} width={0.36} fontSize={14.5} more />}
+        {act === "hello" && <SpeechBubble tokens={HELLO} tip={HELLO_TIP} width={0.36} fontSize={20} more />}
         {act === "talk" && talk && (
           <SpeechBubble
             key={`${talk.line}-${talk.page}`}

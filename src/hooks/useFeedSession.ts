@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { AxisEstimate, Clip, Decision } from "@/lib/types";
+import type { AxisEstimate, Clip, Decision, Reaction } from "@/lib/types";
 import { feedSource } from "@/lib/feed";
 import { resultsUrl } from "@/lib/shareLink";
 import { markOwnResult } from "@/lib/claimedType";
@@ -37,6 +37,9 @@ export function useFeedSession() {
   const [lastDecision, setLastDecision] = useState<Decision | null>(null);
   const [live, setLive] = useState<LiveEstimate | null>(null);
   const [progress, setProgress] = useState<StopProgress>({ fraction: 0, settled: 0 });
+
+  /** Every reaction this session, for the watcher's running commentary. */
+  const [reactions, setReactions] = useState<Reaction[]>([]);
 
   // Refs mirror state for handlers that must not act on stale values (key spam, double submits).
   const phaseRef = useRef<FeedPhase>("loading");
@@ -76,6 +79,7 @@ export function useFeedSession() {
   const start = useCallback(async () => {
     setPhase("loading");
     setLive(null);
+    setReactions([]);
     setProgress({ fraction: 0, settled: 0 });
     try {
       sessionIdRef.current = await feedSource.startSession();
@@ -99,13 +103,14 @@ export function useFeedSession() {
       setPhase("submitting");
       setLastDecision(decision);
       pendingReactionRef.current = { title: clip.title, decision };
-      const reaction = {
+      const reaction: Reaction = {
         clipId: clip.id,
         decision,
         reactionMs: Math.round(performance.now() - shownAtRef.current),
         position,
         ...watchFractionOf(watchRef.current),
       };
+      setReactions((all) => [...all, reaction]);
       try {
         await Promise.all([feedSource.sendReaction(sessionIdRef.current!, reaction), delay(EXIT_ANIMATION_MS)]);
         await loadNext();
@@ -126,6 +131,7 @@ export function useFeedSession() {
     watchRef,
     lastDecision,
     live,
+    reactions,
     decide,
     retry: start,
   };

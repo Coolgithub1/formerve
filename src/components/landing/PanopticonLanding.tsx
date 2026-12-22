@@ -190,10 +190,11 @@ export function PanopticonLanding() {
 
   return (
     <main className="landing relative flex h-svh w-full flex-col items-center justify-center overflow-hidden select-none">
-      {/* headline, stamped over the top edge of the print: the only text on the page */}
+      {/* headline, typed above the print: the only text on the page */}
       <h1 className="landing-headline pano-headline pointer-events-none relative z-10">Do you want to know?</h1>
 
-      <div ref={printRef} className="pano-print relative">
+      {/* cropped to the picture itself: the page is its paper */}
+      <div ref={printRef} className="pano-print relative" style={{ clipPath: innerClip }}>
         {/* the photograph, graded down to night */}
         <img src={photo} alt="" className="pano-photo absolute inset-0 h-full w-full" draggable={false} />
         <div className="pano-night absolute inset-0" style={{ clipPath: innerClip }} aria-hidden />
@@ -311,8 +312,6 @@ export function PanopticonLanding() {
         </svg>
       </div>
 
-      <div className="landing-vignette" aria-hidden />
-      <div className="landing-grain" aria-hidden />
 
       <MuteButton />
 
@@ -322,23 +321,11 @@ export function PanopticonLanding() {
           className="landing-enter fixed inset-0 z-50"
           style={{
             clipPath: `circle(${entering.open ? "160vmax" : "0px"} at ${entering.at.x}px ${entering.at.y}px)`,
-            background: `radial-gradient(circle at ${entering.at.x}px ${entering.at.y}px, #fff4d6 0%, #ffcf7a 10%, #8a5420 30%, #0b0806 65%)`,
+            background: `radial-gradient(circle at ${entering.at.x}px ${entering.at.y}px, #fff 0%, #d8d8d8 10%, #5e5e5e 30%, #080808 65%)`,
           }}
           aria-hidden
         />
       )}
-
-      {/* ink texture for the red letterpress headline */}
-      <svg width="0" height="0" className="absolute" aria-hidden>
-        <filter id="ink">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="warp" />
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="3" xChannelSelector="R" yChannelSelector="G" result="warped" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="7" result="grain" />
-          {/* mostly solid ink, with sparse worn spots where the noise peaks */}
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 6.2" result="holes" />
-          <feComposite in="warped" in2="holes" operator="in" />
-        </filter>
-      </svg>
     </main>
   );
 }

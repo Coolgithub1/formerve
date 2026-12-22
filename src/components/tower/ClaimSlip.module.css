@@ -2,15 +2,15 @@
 
 .slip {
   --w: 220px;
-  --ink: #2b211a;
-  --red: #b3281c;
+  --ink: #050505;
+  --red: #050505;
   position: fixed;
   top: max(14px, env(safe-area-inset-top));
   left: max(14px, env(safe-area-inset-left));
   z-index: 44;
   width: var(--w);
   pointer-events: none;
-  font-family: var(--font-typewriter, "Courier New"), "Courier New", Courier, monospace;
+  font-family: var(--font-receipt);
   color: var(--ink);
   transform-origin: 30% 0;
   animation: slip-in 0.62s cubic-bezier(0.2, 0.8, 0.25, 1.06) both;
@@ -25,14 +25,14 @@
   padding: calc(var(--w) * 0.085) calc(var(--w) * 0.08) calc(var(--w) * 0.06);
   border-radius: 2px;
   transform: rotate(-2.4deg);
-  background-color: #eadcb9;
+  background-color: #f8f8f6;
   background-image:
     radial-gradient(circle at 84% 70%, rgba(140, 92, 40, 0.16) 0 1.2%, transparent 3.4%),
     radial-gradient(circle at 12% 88%, rgba(140, 92, 40, 0.12) 0 1%, transparent 3%),
-    linear-gradient(180deg, transparent 0, transparent calc(var(--w) * 0.2), rgba(190, 48, 36, 0.55) calc(var(--w) * 0.2), rgba(190, 48, 36, 0.55) calc(var(--w) * 0.2 + 1.2px), transparent calc(var(--w) * 0.2 + 1.2px)),
+    linear-gradient(180deg, transparent 0, transparent calc(var(--w) * 0.2), rgba(0, 0, 0, 0.7) calc(var(--w) * 0.2), rgba(0, 0, 0, 0.7) calc(var(--w) * 0.2 + 1.2px), transparent calc(var(--w) * 0.2 + 1.2px)),
     repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--w) * 0.12 - 1px), rgba(70, 110, 160, 0.2) calc(var(--w) * 0.12 - 1px), rgba(70, 110, 160, 0.2) calc(var(--w) * 0.12)),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.34 -0.06'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>"),
-    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(125, 82, 34, 0.34) 100%);
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.08) 100%);
   /* the blue lines only under the red one: the heading's strip stays blank */
   background-size: auto, auto, auto, 100% calc(100% - var(--w) * 0.2 - 1.2px), 200px 200px, auto;
   background-position: 0 0, 0 0, 0 0, 0 100%, 0 0, 0 0;
@@ -40,7 +40,7 @@
   box-shadow:
     0 1px 1px rgba(0, 0, 0, 0.45),
     0 14px 30px -6px rgba(0, 0, 0, 0.75),
-    inset 0 0 22px rgba(120, 78, 30, 0.3),
+    inset 0 0 22px rgba(0, 0, 0, 0.06),
     inset 0 0 2px rgba(96, 62, 24, 0.5);
 }
 /* the stamp landing jolts the card */

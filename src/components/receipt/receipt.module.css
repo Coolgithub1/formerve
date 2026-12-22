@@ -1,0 +1,60 @@
+/* the outlined bar */
+.bar {
+  position: relative;
+  height: 0.5rem;
+  border: 1.5px solid var(--ink);
+  background: var(--sheet);
+}
+.ink {
+  position: absolute;
+  inset: -1px 0;
+  background: var(--ink);
+  transition:
+    left 600ms ease-out,
+    right 600ms ease-out;
+}
+
+/* EXTRAVERTED          64%
+   ------------------------ */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 1.35em;
+  line-height: 1.15;
+}
+/* I ======------ E */
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.5em 0.4em 0;
+}
+.track {
+  position: relative;
+  flex: 1;
+}
+
+/* the likely range: a bracket under the bar */
+.range {
+  position: absolute;
+  top: calc(100% + 4px);
+  height: 5px;
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+}
+
+/* a strip of receipt lying on the page, torn off at the bottom */
+.strip {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.22));
+}
+.strip > div {
+  --tooth: 7px;
+  padding: 1.5rem 1.25rem calc(1.4rem + var(--tooth));
+  background: var(--sheet) var(--paper);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 0.5px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, transparent 90deg, #000 0) bottom left / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}

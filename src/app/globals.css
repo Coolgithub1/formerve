@@ -1,13 +1,50 @@
 @import "tailwindcss";
 
+/* The whole site is printed like Natalia's receipts: black ink on their paper, in their squeezed
+   typewriter capitals (made by tools/receipts/style.py). */
+@font-face {
+  font-family: "ScrollMi Receipt";
+  src: url("../fonts/receipt-400.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ScrollMi Receipt";
+  src: url("../fonts/receipt-700.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-ink: #050505;
+  --color-sheet: #fbfbf9;
+}
+
 :root {
-  --background: #0b0b0f;
-  --foreground: #f5f5f7;
+  --ink: #050505;
+  --sheet: #fbfbf9;
+  --font-receipt: "ScrollMi Receipt", "Courier New", Courier, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #f6f6f4 var(--paper, none) 0 0 / 260px;
+  color: var(--ink);
+  font-family: var(--font-receipt);
+  text-transform: uppercase;
+}
+@layer base {
+  kbd {
+    font-family: inherit;
+  }
+  button,
+  select {
+    font: inherit;
+    text-transform: inherit;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* --- Landing: the wall of eyes --- */
@@ -24,34 +61,24 @@ body {
   filter: grayscale(1) contrast(1.12) brightness(1.02);
 }
 
+/* a strip of receipt across the eyes */
 .eye-wall-headline {
-  /* keep the red legible over bright eyes */
-  text-shadow: 3px 2px 0 rgba(196, 41, 30, 0.32), 0 0 28px rgba(0, 0, 0, 0.85);
+  padding: 0.12em 0.4em 0.02em;
+  background: var(--sheet) var(--paper);
+  box-shadow: 0 0.06em 0.3em rgba(0, 0, 0, 0.6);
 }
 
 .eye-wall-enter:focus-visible {
-  outline: 3px solid #c4291e;
+  outline: 3px solid var(--sheet);
   outline-offset: -10px;
 }
 
-/* --- Landing: the panopticon plate --- */
-
-.landing {
-  background: #120e0a;
-  color: #d8c69f;
-}
+/* --- Landing: the headline and the old film --- */
 
 .landing-headline {
-  font-family: var(--font-anton), Impact, sans-serif;
-  font-size: clamp(3.4rem, 10.5vw, 9.5rem);
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: #c4291e;
-  /* slightly off-register, like a second pass of red ink */
-  text-shadow: 3px 2px 0 rgba(196, 41, 30, 0.32);
-  filter: url(#ink);
-  transform: rotate(-1.2deg);
+  font-size: clamp(2.6rem, 9.5vw, 9rem);
+  line-height: 0.95;
+  color: var(--ink);
 }
 
 /* film grain, shifting a little like an old projector */
@@ -102,7 +129,7 @@ body {
 }
 
 .door-link:focus-visible .door-outline {
-  stroke: #fff4d6;
+  stroke: #fff;
   stroke-dasharray: 4 3;
 }
 
@@ -119,10 +146,9 @@ body {
 
 /* one line, sized to fit both the width and the space above the print */
 .pano-headline {
-  font-size: min(12svh, 9.5vw);
+  font-size: min(12.5svh, 10.6vw);
   white-space: nowrap;
-  /* stamped over the print's top edge, by a third of the letters' height */
-  margin-bottom: calc(min(12svh, 9.5vw) * -0.3);
+  margin-bottom: -0.05em; /* the print's cropped edge leaves the gap */
 }
 
 /* the print, as large as fits under the headline, keeping the photo's 1326:738 shape */
@@ -130,12 +156,13 @@ body {
   width: min(94vw, calc(76svh * 1326 / 738));
   aspect-ratio: 1326 / 738;
   container-type: inline-size;
-  box-shadow: 0 1.5vmin 5vmin rgba(0, 0, 0, 0.75);
+  /* a black-and-white photograph, like the ones on the receipts */
+  filter: grayscale(1) contrast(1.12);
 }
 
-/* dusk: darker, warmer, a little more contrast */
+/* dusk: darker, a little more contrast */
 .pano-photo {
-  filter: brightness(0.44) contrast(1.15) sepia(0.35) saturate(0.7);
+  filter: brightness(0.5) contrast(1.2);
 }
 
 /* night falls hardest in the sky and at the edges */
@@ -147,6 +174,11 @@ body {
 }
 
 /* --- The tower room --- */
+
+/* everything in the tower is a black-and-white photograph too */
+.tower {
+  filter: grayscale(1);
+}
 
 /* the fisheye circle, as large as fits */
 .tower-cam {
@@ -162,7 +194,7 @@ body {
 }
 
 .tower-thumb:focus-visible {
-  outline: 2px dashed #ffe9b8;
+  outline: 2px dashed #fff;
   outline-offset: 4px;
 }
 
@@ -189,10 +221,9 @@ body {
   align-items: center;
   justify-content: center;
   margin: 0;
-  font-family: var(--font-rye), "Rockwell", serif;
-  line-height: 1.12;
-  color: #1a110a;
-  text-shadow: 1.5px 1.5px 0 rgba(122, 90, 46, 0.35);
+  font-weight: 700;
+  line-height: 1.02;
+  color: var(--ink);
   white-space: nowrap;
   transform: rotate(-3deg);
 }
@@ -207,7 +238,7 @@ body {
 
 .speech-bubble-space {
   display: inline-block;
-  width: 0.28em;
+  width: 0.433em; /* the typewriter's one width */
 }
 
 /* "click for more": a small ink arrow bobbing in the bubble's lower right */
@@ -216,7 +247,7 @@ body {
   top: 56%;
   font-size: 5.5cqw;
   line-height: 1;
-  color: #7a2e1a;
+  color: var(--ink);
   animation: more-bob 700ms ease-in-out infinite;
 }
 
@@ -258,12 +289,12 @@ body {
   }
 }
 
-/* inside the tower the cursor is a brass magnifying glass; over something to look at, it has a + */
+/* inside the tower the cursor is a magnifying glass; over something to look at, it has a + */
 .tower {
-  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2729%27%20y2%3D%2729%27%20stroke%3D%27%232a1a0c%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2728%27%20y2%3D%2728%27%20stroke%3D%27%238a6a3a%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27rgba(250%2C235%2C200%2C0.18)%27%20stroke%3D%27%232a1a0c%27%20stroke-width%3D%274%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27none%27%20stroke%3D%27%23c9a45c%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7.5%209.5%20Q9%206.5%2012%206%27%20stroke%3D%27rgba(255%2C250%2C235%2C0.8)%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 12 12, zoom-in;
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2729%27%20y2%3D%2729%27%20stroke%3D%27%23000%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2728%27%20y2%3D%2728%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27rgba(255%2C255%2C255%2C0.2)%27%20stroke%3D%27%23000%27%20stroke-width%3D%274%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7.5%209.5%20Q9%206.5%2012%206%27%20stroke%3D%27rgba(255%2C255%2C255%2C0.8)%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 12 12, zoom-in;
 }
 .tower .cursor-pointer {
-  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2729%27%20y2%3D%2729%27%20stroke%3D%27%232a1a0c%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2728%27%20y2%3D%2728%27%20stroke%3D%27%238a6a3a%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27rgba(250%2C235%2C200%2C0.18)%27%20stroke%3D%27%232a1a0c%27%20stroke-width%3D%274%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27none%27%20stroke%3D%27%23c9a45c%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7.5%209.5%20Q9%206.5%2012%206%27%20stroke%3D%27rgba(255%2C250%2C235%2C0.8)%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%208.5v7M8.5%2012h7%27%20stroke%3D%27%232a1a0c%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 12 12, pointer;
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2729%27%20y2%3D%2729%27%20stroke%3D%27%23000%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2718.5%27%20y1%3D%2718.5%27%20x2%3D%2728%27%20y2%3D%2728%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27rgba(255%2C255%2C255%2C0.2)%27%20stroke%3D%27%23000%27%20stroke-width%3D%274%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M7.5%209.5%20Q9%206.5%2012%206%27%20stroke%3D%27rgba(255%2C255%2C255%2C0.8)%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M12%208.5v7M8.5%2012h7%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 12 12, pointer;
 }
 
 .tower-veil {

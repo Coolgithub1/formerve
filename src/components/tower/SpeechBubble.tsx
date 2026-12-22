@@ -1,4 +1,4 @@
-// An old-timey speech bubble: a hand-wobbled cream blob with a thick ink outline, a hard offset
+// An old-timey speech bubble: a hand-wobbled white blob with a thick ink outline, a hard offset
 // shadow and a halftone wash, its tail pointing at whoever is talking. The words pop in a beat
 // at a time (timed to the thumb's mustache) and keep bobbing, and the bubble floats.
 
@@ -39,6 +39,7 @@ export function SpeechBubble({
   fontSize,
   leaving = false,
   more = false,
+  flip = false,
 }: {
   tokens: Token[];
   /** Where the tail's tip goes, as fractions of the frame. */
@@ -51,9 +52,12 @@ export function SpeechBubble({
   leaving?: boolean;
   /** A little bouncing arrow: click for more. */
   more?: boolean;
+  /** Sits to the speaker's left, its tail at its lower right. */
+  flip?: boolean;
 }) {
   const height = (width * VIEW.h) / VIEW.w;
-  const left = tip.x - (TIP.x / VIEW.w) * width;
+  const tailX = flip ? 1 - TIP.x / VIEW.w : TIP.x / VIEW.w;
+  const left = tip.x - tailX * width;
   const top = tip.y - (TIP.y / VIEW.h) * height;
   const lines = tokens.map((t) => t.text).join("").split("\n");
   const size = fitFontSize(lines, fontSize);
@@ -67,26 +71,26 @@ export function SpeechBubble({
         top: `${top * 100}%`,
         width: `${width * 100}%`,
         aspectRatio: `${VIEW.w} / ${VIEW.h}`,
-        transformOrigin: `${(TIP.x / VIEW.w) * 100}% ${(TIP.y / VIEW.h) * 100}%`,
+        transformOrigin: `${tailX * 100}% ${(TIP.y / VIEW.h) * 100}%`,
       }}
       aria-live="polite"
     >
-      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 h-full w-full overflow-visible" style={flip ? { transform: "scaleX(-1)" } : undefined} aria-hidden>
         <defs>
           <pattern id="bubble-dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-            <circle cx="3.5" cy="3.5" r="1.1" fill="#7a5a2e" />
+            <circle cx="3.5" cy="3.5" r="1.1" fill="#000" />
           </pattern>
           <radialGradient id="bubble-paper" cx="0.4" cy="0.35" r="0.8">
-            <stop offset="0" stopColor="#fbf0d4" />
-            <stop offset="1" stopColor="#e6d1a1" />
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="1" stopColor="#f0f0ec" />
           </radialGradient>
         </defs>
-        <path d={PATH} transform="translate(9 10)" fill="#120c07" />
+        <path d={PATH} transform="translate(9 10)" fill="#000" />
         <path d={PATH} fill="url(#bubble-paper)" />
-        <path d={PATH} fill="url(#bubble-dots)" opacity="0.18" />
-        <path d={PATH} fill="none" stroke="#1a110a" strokeWidth="6" strokeLinejoin="round" />
+        <path d={PATH} fill="url(#bubble-dots)" opacity="0.1" />
+        <path d={PATH} fill="none" stroke="#050505" strokeWidth="6" strokeLinejoin="round" />
       </svg>
-      <p className="speech-bubble-text absolute" style={{ fontSize: `${size}cqw` }}>
+      <p className="speech-bubble-text absolute" style={{ fontSize: `${size}cqw`, ...(flip && { left: "4%", right: "14%" }) }}>
         <span className="block text-center">
           {tokens.map((token, ti) =>
             token.text === "\n" ? (

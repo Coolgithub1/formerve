@@ -9,12 +9,12 @@ export function ShareActions({ result, onShare, shared }: { result: PersonalityR
       <button
         type="button"
         onClick={onShare}
-        className="cursor-pointer rounded-full bg-white px-5 py-2.5 font-semibold text-black transition hover:scale-105"
+        className="cursor-pointer border-2 border-ink px-5 py-2 text-xl leading-tight transition-colors bg-ink text-sheet hover:bg-sheet hover:text-ink"
       >
         {shared ? "Link copied!" : "Share result"}
       </button>
       <InstagramShareButton result={result} />
-      <Link href="/feed" className="rounded-full border border-white/40 px-5 py-2.5 font-semibold transition hover:bg-white/10">
+      <Link href="/feed" className="cursor-pointer border-2 border-ink px-5 py-2 text-xl leading-tight transition-colors bg-sheet hover:bg-ink hover:text-sheet">
         Take it again
       </Link>
     </div>

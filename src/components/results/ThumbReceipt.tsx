@@ -6,11 +6,12 @@ import { assetUrl } from "@/lib/assetUrl";
 import { getClaimedTypeFor } from "@/lib/claimedType";
 import { RECEIPT_HEIGHT, RECEIPT_WIDTH, receiptFor } from "./receipts";
 import { printStats } from "./receiptPrint";
+import { Watcher } from "@/components/buddy/Watcher";
 import styles from "./ThumbReceipt.module.css";
 
-// The pay-off of the tower: your thumb's receipt. It feeds out of a brass slot in the lining of the
-// watcher's coat, barcode first, so the thumb and the four letters come last, while he has his say
-// in his old-timey speech bubble. The receipts are Natalia's designs; the scores are yours.
+// The pay-off of the tower: your thumb's receipt. It feeds out of a till printer's slot, barcode
+// first, so the thumb and the four letters come last, while the watcher, standing on it, has his
+// say. The receipts are Natalia's designs; the scores are yours.
 
 /** The speech bubble's outline: a hand-wobbled ellipse whose lower left opens into the tail. */
 function bubblePath() {
@@ -41,9 +42,9 @@ function Bubble({ className, children }: { className: string; children: ReactNod
   return (
     <div className={className}>
       <svg viewBox="0 0 290 140" className={styles.bubbleShape} aria-hidden>
-        <path d={BUBBLE} transform="translate(7 8)" fill="#120c07" />
-        <path d={BUBBLE} fill="#f3e4bd" />
-        <path d={BUBBLE} fill="none" stroke="#1a110a" strokeWidth="5" strokeLinejoin="round" />
+        <path d={BUBBLE} transform="translate(7 8)" fill="#000" />
+        <path d={BUBBLE} fill="#fff" />
+        <path d={BUBBLE} fill="none" stroke="#050505" strokeWidth="5" strokeLinejoin="round" />
       </svg>
       <p className={styles.bubbleText}>{children}</p>
     </div>
@@ -76,9 +77,8 @@ export function ThumbReceipt({ result, onShare, shared }: Props) {
       <h1 className="sr-only">
         Your thumb&rsquo;s receipt: {code}, {receipt.title}
       </h1>
-      <div className={styles.lining} aria-hidden />
-
       <div className={styles.bubbles}>
+        <Watcher className={styles.watcher} />
         {claim === "none" && <Bubble className={styles.bubble}>This one&rsquo;s yours.</Bubble>}
         {claim === "match" && (
           <Bubble className={`${styles.bubble} ${styles.wide}`}>

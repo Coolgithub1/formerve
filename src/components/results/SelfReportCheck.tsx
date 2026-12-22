@@ -12,14 +12,14 @@ export function SelfReportCheck({ ourCode }: { ourCode: string }) {
   if (compared) {
     const matches = [...compared].filter((letter, i) => letter === ourCode[i]).length;
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-        <p className="font-medium">{matches === 4 ? "Perfect match!" : `We matched ${matches} of 4 letters.`}</p>
-        <div className="mt-3 flex gap-2 font-mono text-2xl font-bold">
+      <div className="border-2 border-ink p-5">
+        <p className="text-2xl leading-none">{matches === 4 ? "Perfect match!" : `We matched ${matches} of 4 letters.`}</p>
+        <div className="mt-3 flex gap-2 text-3xl">
           {[...compared].map((letter, i) => (
             <span
               key={i}
-              className={`flex h-11 w-11 items-center justify-center rounded-lg ${
-                letter === ourCode[i] ? "bg-emerald-500/80" : "bg-white/10 opacity-60"
+              className={`flex h-11 w-11 items-center justify-center border-2 border-ink ${
+                letter === ourCode[i] ? "bg-ink text-sheet" : "bg-sheet line-through"
               }`}
             >
               {letter}
@@ -29,7 +29,7 @@ export function SelfReportCheck({ ourCode }: { ourCode: string }) {
         <button
           type="button"
           onClick={() => setCompared(null)}
-          className="mt-3 cursor-pointer text-xs opacity-50 hover:opacity-90"
+          className="mt-3 cursor-pointer text-base underline hover:no-underline"
         >
           Try another type
         </button>
@@ -38,15 +38,15 @@ export function SelfReportCheck({ ourCode }: { ourCode: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-      <p className="font-medium">Already know your type?</p>
-      <p className="mt-1 text-sm opacity-60">See how close your reels got.</p>
+    <div className="border-2 border-ink p-5">
+      <p className="text-2xl leading-none">Already know your type?</p>
+      <p className="mt-1 text-lg leading-tight">See how close your reels got.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <select
           value={choice}
           onChange={(e) => setChoice(e.target.value)}
           aria-label="Your type"
-          className="rounded-full border border-white/20 bg-neutral-900 px-4 py-2 font-mono"
+          className="border-2 border-ink bg-sheet px-4 py-1.5 text-xl uppercase"
         >
           <option value="">Pick…</option>
           {TYPE_CODES.map((code) => (
@@ -59,7 +59,7 @@ export function SelfReportCheck({ ourCode }: { ourCode: string }) {
           type="button"
           disabled={!choice}
           onClick={() => setCompared(choice)}
-          className="cursor-pointer rounded-full bg-white px-5 py-2 font-semibold text-black disabled:cursor-not-allowed disabled:opacity-30"
+          className="cursor-pointer border-2 border-ink bg-ink px-5 py-1.5 text-xl text-sheet disabled:cursor-not-allowed disabled:opacity-30"
         >
           Compare
         </button>

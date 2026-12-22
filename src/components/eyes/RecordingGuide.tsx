@@ -91,8 +91,8 @@ export function RecordingGuide() {
 
   if (phase === "intro") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-5 p-8 text-[15px] leading-relaxed">
-        <h1 className="text-2xl font-semibold">Film an eye for the eye wall</h1>
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-5 p-8 text-lg leading-snug">
+        <h1 className="text-4xl leading-none">Film an eye for the eye wall</h1>
         <ol className="list-decimal space-y-2 pl-5 opacity-85">
           <li>Sit in front of this screen in even, bright light (face a window or lamp; no light behind you).</li>
           <li>Put your phone on a stand just below the screen, about 15–25 cm from one eye, filming that eye in landscape. Fill the frame with the eye and a little skin around it.</li>
@@ -101,7 +101,7 @@ export function RecordingGuide() {
           <li>Follow the white dot with your eyes. At the end, look at the middle dot and blink once each time it turns red.</li>
           <li>Stop recording after the double beep (about 70 seconds). See <code>data/EYES.md</code> for processing.</li>
         </ol>
-        <button onClick={start} className="mt-2 w-fit cursor-pointer rounded-full bg-white px-6 py-3 font-semibold text-black">
+        <button onClick={start} className="mt-2 w-fit cursor-pointer border-2 border-ink bg-ink px-6 py-3 text-xl text-sheet hover:bg-sheet hover:text-ink">
           Start
         </button>
       </main>
@@ -109,7 +109,7 @@ export function RecordingGuide() {
   }
 
   return (
-    <main className="fixed inset-0 cursor-none bg-black">
+    <main className="fixed inset-0 cursor-none bg-black text-white">
       <div
         ref={dotRef}
         className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 shadow-[0_0_0_6px_rgba(255,255,255,0.15)] data-[red=true]:bg-red-500"
@@ -118,7 +118,7 @@ export function RecordingGuide() {
       {phase === "done" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black text-center">
           <p className="text-xl">Done. Stop recording.</p>
-          <button onClick={() => setPhase("intro")} className="cursor-pointer rounded-full border border-white/30 px-5 py-2 text-sm">
+          <button onClick={() => setPhase("intro")} className="cursor-pointer border-2 border-white px-5 py-2 text-lg">
             Record another
           </button>
         </div>

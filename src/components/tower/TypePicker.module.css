@@ -1,8 +1,8 @@
 /* A shop display of paper price tags on strings, hung from brass rails at the bottom of the frame. */
 
 .dock {
-  --ink: #1a110a;
-  --shadow: #120c07;
+  --ink: #050505;
+  --shadow: #000;
   /* tag width/height, string length and the punched hole's height on the tag */
   --tw: clamp(54px, min(7.4vw, 9.6svh), 92px);
   --th: calc(var(--tw) * 1.12);
@@ -172,8 +172,8 @@
 }
 
 .paper {
-  --p1: #fbf0d4;
-  --p2: #e6d1a1;
+  --p1: #fff;
+  --p2: #f1f1ee;
   --hole: calc(var(--tw) * 0.055);
   position: absolute;
   inset: 0;
@@ -184,21 +184,21 @@
   padding-top: calc(var(--hole-y) * 1.25);
   background:
     radial-gradient(circle, rgba(122, 90, 46, 0.2) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
-    radial-gradient(ellipse at 80% 105%, rgba(140, 94, 40, 0.3), transparent 60%),
+    radial-gradient(ellipse at 80% 105%, rgba(0, 0, 0, 0.05), transparent 60%),
     linear-gradient(168deg, var(--p1) 15%, var(--p2) 100%);
-  box-shadow: inset 0 0 12px rgba(130, 86, 34, 0.3);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.06);
   clip-path: polygon(24% 0, 76% 0, 100% 19%, 100% 100%, 0 100%, 0 19%);
   -webkit-mask: radial-gradient(circle at 50% var(--hole-y), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
   mask: radial-gradient(circle at 50% var(--hole-y), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
 }
 
 .peg:nth-child(even) .paper {
-  --p1: #f7e7c0;
-  --p2: #dfc690;
+  --p1: #fbfbf9;
+  --p2: #ecece8;
 }
 
 .letters {
-  font-family: var(--font-rye), "Rockwell", serif;
+  font-family: var(--font-receipt);
   font-size: calc(var(--tw) * 0.27);
   line-height: 1;
   letter-spacing: 0.02em;
@@ -234,7 +234,7 @@
   border: 0;
   background: none;
   color: #e3cf9f;
-  font-family: var(--font-typewriter, "Courier New"), "Courier New", monospace;
+  font-family: var(--font-receipt);
   font-size: 14px;
   letter-spacing: 0.04em;
   text-decoration: underline dotted rgba(227, 207, 159, 0.7);
@@ -247,7 +247,7 @@
 }
 .cancel:hover,
 .cancel:focus-visible {
-  color: #fbf0d4;
+  color: #fff;
   text-decoration-style: solid;
 }
 .cancel:focus-visible {
@@ -414,8 +414,8 @@
     transition: none;
   }
   .hanger[data-active] .paper {
-    --p1: #fffbe8;
-    --p2: #f0dfb4;
+    --p1: #fff;
+    --p2: #f6f6f3;
   }
   .peg[data-state="picked"] .tag {
     animation: fade-out 300ms ease-in 250ms both;
