@@ -111,7 +111,7 @@
     },
     {
       "code": "TECH",
-      "name": "Science, technology, strategy games like chess, skilled gaming",
+      "name": "Science or technology as the topic, strategy games like chess, skilled gaming (a laptop or phone merely appearing does not count)",
       "weights": {
         "extraversion": -0.4,
         "intuition": 0.3
@@ -181,7 +181,7 @@
     },
     {
       "code": "ORDER",
-      "name": "Organizing, cleaning, planners, budgeting, routines done precisely, minimalist or ordered spaces",
+      "name": "Organizing, cleaning, planners, studying and productivity setups, neat notes, budgeting, routines done precisely, minimalist or ordered spaces",
       "weights": {
         "perceiving": -0.6
       },
@@ -223,7 +223,7 @@
     },
     {
       "code": "BEAUTY",
-      "name": "Gender signal: makeup, skincare, hair, glow-ups",
+      "name": "Gender signal: makeup, skincare, hair, glow-ups as the topic (products just visible in a shot do not count)",
       "weights": {},
       "gender": 0.9,
       "quota": 0
@@ -233,7 +233,10 @@
       "name": "Gender signal: cleaning, cleaning motivation, home resets",
       "weights": {},
       "gender": 0.6,
-      "quota": 0
+      "quota": 0,
+      "implies": [
+        "ORDER"
+      ]
     },
     {
       "code": "INSPO",
@@ -260,7 +263,10 @@
       "code": "FINANCE",
       "name": "Money tips, budgeting, deals (no gender evidence)",
       "weights": {},
-      "quota": 0
+      "quota": 0,
+      "implies": [
+        "ORDER"
+      ]
     }
   ]
 }

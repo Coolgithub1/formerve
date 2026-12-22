@@ -95,8 +95,10 @@ signed-in browser session).
 
 ## 3. Tag
 
-The tagger needs Anthropic credentials: set `ANTHROPIC_API_KEY` in your terminal (or sign in
-with the `ant` CLI). Start small, check the results, then run everything:
+By default the tagger runs **Claude Code in headless mode with Claude Haiku 5.5**, so it uses
+your Claude subscription's usage limits instead of paying for API credit. It needs the
+`claude` command installed and signed in (it already is on this machine). Start small, check
+the results, then run everything:
 
 ```bash
 npm run autotag -- --in downloads --limit 20
@@ -114,12 +116,22 @@ caps. It writes:
 - `data/autotag-review.md`: one row per clip with a link, categories, weights and reasoning
 - a quota report in the terminal
 
-Runs resume where they stopped (`.autotag-cache/`). Useful options: `--concurrency 4`,
-`--effort low|medium|high`, `--model <id>`, `--no-transcode`, `--dry-run` (no API, no files).
+Runs resume where they stopped (`.autotag-cache/`). Useful options: `--concurrency 2`,
+`--model <id>`, `--no-transcode`, `--dry-run` (no Claude calls, no files),
+`--backend api` (use the Anthropic API instead, with `ANTHROPIC_API_KEY`; `--effort` applies there).
 
-**Cost:** with the default model (Claude Opus 5.5, effort `low`) roughly **$0.03 per clip,
-about $30–40 for 1,300 clips**. Passing `--model claude-haiku-5-5` would bring that to
-roughly $1–2, at some loss of judgment; try it on 20 clips and compare before switching.
+**Cost:** with the default (Claude Code + Haiku 5.5) there's **no extra charge**: each clip
+uses about $0.001 worth of your subscription's usage, so ~1,300 clips is roughly $1.50 worth,
+spread over your normal limits. It runs about 2 clips at a time, a few seconds each. If you'd
+rather not touch your limits, `--backend api` with Haiku 5.5 costs about $1–2 in API credit.
+`--model claude-opus-5-5` gives stronger judgment on subtle calls at roughly 30× the usage.
+
+**How well it agrees with the hand tags** (all 27 hand-tagged clips, Haiku 5.5, on the hand
+tags with weight ≥ 0.3): S/N 11–13 of 13 · gender 14/16 · E/I 11/15 · J/P 9/14 · T/F 3/4, with
+3 calls pointing the wrong way in total. So **spot-check J/P and T/F most**: it sometimes misses
+ORDER on routine clips, and it tends to call pranks ABSURD instead of CRUDE. To re-run this
+check after changing the prompt: `npm run autotag -- --in public/clips --no-transcode
+--media-dir <temp folder> --out <temp file>`, then compare with `data/TAGGING.md` section 4.
 
 ## 4. Review and merge
 

@@ -33,10 +33,14 @@ Categories (use only these codes):
 ${categoryList}
 
 How to choose:
-- Pick 1 to 4 categories. Mark a category "strong" only for what the clip is mainly about, and "partial" for a clear secondary element. If nothing fits well, use UNKNOWN.
+- Pick 1 to 4 categories. Mark a category "strong" when the clip clearly and fully belongs to it (several can be strong), and "partial" when it only partly fits or is a minor element. If nothing fits well, use UNKNOWN.
+- Categorize by what the clip is about, not by objects that happen to be in shot: a laptop on a desk is not TECH, skincare on a shelf is not BEAUTY.
 - Judge "unfamiliar" (NOVEL) against the video's own audience: local street food for locals is ROUTINE, not NOVEL.
 - PUNCHLINE is a joke with a setup and a payoff; ABSURD is humor that runs on nonsense; COMEDY is other comedy.
-- DEBATE covers bluntness: arguing a point, hot takes, harsh honest reviews. KIND covers warmth: helping, hugs, rescues, sentimental moments.
+- DEBATE covers bluntness: arguing a point, hot takes, harsh honest reviews. KIND covers warmth: helping, hugs, rescues, sentimental moments. A clip about avoiding an argument or choosing peace is the opposite of DEBATE: use KIND.
+- Any prank or hidden-camera bit on real people is CRUDE, even when it is also absurd or funny.
+- Introvert-relatable posts (social battery running out, hiding from people, wanting to stay home) are CALM, not SOCIAL.
+- Cleaning content (CLEAN) and money/budgeting tips (FINANCE) automatically count as ORDER too; you do not need to add ORDER for them.
 - The gender-signal codes (BEAUTY, CLEAN, INSPO, GAMING) describe the kind of content, never the creator's gender: a man doing a makeup tutorial is still BEAUTY. Add them alongside the main categories when they apply. You do not need to add SENTIMENT; it comes with KIND and ROMANCE automatically.
 
 Skip the video (skip: true) if any of these apply:

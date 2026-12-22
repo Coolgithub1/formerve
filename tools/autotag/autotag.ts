@@ -12,11 +12,19 @@
 // Output: data/clips.candidates.json, data/autotag-review.md, and a quota report.
 // Then review, and run `npm run autotag:merge` to add the approved ones to data/clips.json.
 //
-// Needs Anthropic credentials (ANTHROPIC_API_KEY, or `ant auth login`).
+// Two ways to reach Claude (--backend):
+//   claude-code (default): runs Claude Code headless (`claude -p`), so tagging counts against your
+//                          Claude subscription's usage limits instead of costing API credit.
+//                          Needs the `claude` command installed and signed in.
+//   api:                   the Anthropic API (ANTHROPIC_API_KEY or `ant auth login`), billed
+//                          separately; with Haiku 5.5 the whole catalog is ~$1-2.
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { promisify } from "node:util";
+import { z } from "zod";
 import { CATEGORIES, weightsFromCategories } from "@/lib/algorithm/categories";
 import type { Clip } from "@/lib/types";
 import { fitFor, probe, sampleFrames, transcode, writePoster } from "./media";
@@ -39,8 +47,14 @@ const OUT = path.resolve(ROOT, option("out", "data/clips.candidates.json"));
 const REVIEW = path.resolve(ROOT, option("review", "data/autotag-review.md"));
 const CACHE_DIR = path.resolve(ROOT, ".autotag-cache");
 const LIMIT = Number(option("limit", "0")) || Infinity;
-const CONCURRENCY = Number(option("concurrency", "4"));
-const MODEL = option("model", "claude-opus-5-5");
+const BACKEND = option("backend", "claude-code") as "claude-code" | "api";
+if (BACKEND !== "claude-code" && BACKEND !== "api") throw new Error(`--backend must be claude-code or api, not ${BACKEND}`);
+/** Claude Code runs are heavier (one CLI process each), so they default to 2 at a time. */
+const CONCURRENCY = Number(option("concurrency", BACKEND === "api" ? "4" : "2"));
+/** Haiku 5.5 tags ~1,300 clips for about $1-2; pass --model claude-opus-5-5 for stronger judgment (~$40). */
+const MODEL = option("model", "claude-haiku-5-5");
+/** Server-side refusal fallback; Haiku models don't support it, so it's only sent for the others. */
+const FALLBACK = MODEL.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const };
 const EFFORT = option("effort", "low") as "low" | "medium" | "high";
 const DRY_RUN = flag("dry-run");
 const TRANSCODE = !flag("no-transcode");
@@ -92,14 +106,68 @@ interface Candidate extends Clip {
   skip?: string;
 }
 
-const client = DRY_RUN ? null : new Anthropic({ maxRetries: 4 });
+const client = DRY_RUN || BACKEND !== "api" ? null : new Anthropic({ maxRetries: 4 });
 
-async function askClaude(frames: { atSec: number; jpeg: Buffer }[], text: string): Promise<TagResult | { refused: string }> {
+/** What each answer would have cost on the API (Claude Code reports it; on a subscription it's informational). */
+let equivalentCostUsd = 0;
+
+type Frames = { atSec: number; jpeg: Buffer }[];
+type Answer = TagResult | { refused: string };
+
+function askClaude(id: string, frames: Frames, text: string): Promise<Answer> {
+  return BACKEND === "api" ? askViaApi(frames, text) : askViaClaudeCode(id, frames, text);
+}
+
+// ---------- backend: Claude Code headless ----------
+const runFile = promisify(execFile);
+const JSON_SCHEMA = (() => {
+  const { $schema: _ignored, ...schema } = z.toJSONSchema(TagSchema) as Record<string, unknown>;
+  return JSON.stringify(schema);
+})();
+const SYSTEM_FILE = path.join(CACHE_DIR, "system-prompt.txt");
+
+/**
+ * Runs `claude -p` in a folder holding just this clip's four frames. Claude Code may only use
+ * its Read tool (to look at the images), loads no MCP servers, keeps no session, and must answer
+ * in the TagSchema shape, which it returns as `structured_output`.
+ */
+async function askViaClaudeCode(id: string, frames: Frames, text: string): Promise<Answer> {
+  const dir = path.join(CACHE_DIR, "frames", id);
+  fs.mkdirSync(dir, { recursive: true });
+  const names = frames.map((f, i) => {
+    const name = `frame${i + 1}.jpg`;
+    fs.writeFileSync(path.join(dir, name), f.jpeg);
+    return name;
+  });
+  const prompt = `Look at all four frames with the Read tool before answering: ${names
+    .map((n, i) => `${n} (at ${frames[i].atSec.toFixed(1)}s)`)
+    .join(", ")}, in the current directory.\n\n${text}`;
+
+  try {
+    const child = runFile(
+      "claude",
+      ["-p", prompt, "--model", MODEL, "--output-format", "json", "--json-schema", JSON_SCHEMA, "--system-prompt-file", SYSTEM_FILE, "--tools", "Read", "--allowedTools", "Read", "--no-session-persistence", "--strict-mcp-config"],
+      { cwd: dir, timeout: 240_000, maxBuffer: 10 * 1024 * 1024, windowsHide: true },
+    );
+    const { stdout } = await child;
+    const out = JSON.parse(stdout);
+    equivalentCostUsd += Number(out.total_cost_usd) || 0;
+    if (out.is_error) throw new Error(`Claude Code: ${out.result ?? out.subtype ?? "error"}`);
+    if (out.stop_reason === "refusal") return { refused: "refused" };
+    const parsed = TagSchema.safeParse(out.structured_output);
+    if (!parsed.success) throw new Error(`answer didn't match the schema: ${parsed.error.message.slice(0, 200)}`);
+    return parsed.data;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// ---------- backend: Anthropic API ----------
+async function askViaApi(frames: Frames, text: string): Promise<Answer> {
   const response = await client!.beta.messages.parse({
     model: MODEL,
     max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    ...FALLBACK,
     output_config: { effort: EFFORT, format: betaZodOutputFormat(TagSchema) },
     system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
     messages: [
@@ -133,7 +201,7 @@ async function processClip(input: Input): Promise<Candidate> {
     if (!fs.existsSync(jpg)) await writePoster(input.file, jpg);
   }
 
-  let tag: TagResult | { refused: string };
+  let tag: Answer;
   if (fs.existsSync(cacheFile)) {
     tag = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
   } else {
@@ -142,7 +210,7 @@ async function processClip(input: Input): Promise<Candidate> {
     if (DRY_RUN) {
       return { id, src: null, title: path.basename(input.file), tags: [], traits: weightsFromCategories([]).traits, skip: `dry run: ${frames.length} frames (${frames.map((f) => `${Math.round(f.jpeg.length / 1024)}KB`).join(", ")}), caption ${input.caption ? "yes" : "no"}` };
     }
-    tag = await askClaude(frames, text);
+    tag = await askClaude(id, frames, text);
     fs.writeFileSync(cacheFile, JSON.stringify(tag, null, 2));
   }
 
@@ -208,8 +276,10 @@ function quotaReport(candidates: Candidate[]) {
 
 async function main() {
   const inputs = findInputs().slice(0, LIMIT);
-  console.log(`${inputs.length} videos in ${path.relative(ROOT, IN_DIR)}${DRY_RUN ? " (dry run: no API calls, no files written)" : ` → model ${MODEL}, effort ${EFFORT}`}`);
+  const target = BACKEND === "api" ? `API, model ${MODEL}, effort ${EFFORT}` : `Claude Code headless (your subscription), model ${MODEL}`;
+  console.log(`${inputs.length} videos in ${path.relative(ROOT, IN_DIR)}${DRY_RUN ? " (dry run: no Claude calls, no files written)" : ` → ${target}`}`);
   fs.mkdirSync(CACHE_DIR, { recursive: true });
+  if (BACKEND === "claude-code") fs.writeFileSync(SYSTEM_FILE, SYSTEM_PROMPT);
   if (!DRY_RUN) fs.mkdirSync(MEDIA_DIR, { recursive: true });
 
   let done = 0;
@@ -237,6 +307,9 @@ async function main() {
     writeReview(candidates);
     console.log(`\nWrote ${path.relative(ROOT, OUT)} (${candidates.filter((c) => !c.skip).length} kept, ${candidates.filter((c) => c.skip).length} skipped) and ${path.relative(ROOT, REVIEW)}.`);
     quotaReport(candidates);
+  }
+  if (BACKEND === "claude-code" && equivalentCostUsd > 0) {
+    console.log(`\nThis run used about $${equivalentCostUsd.toFixed(3)} worth of Claude usage (counted against your subscription's limits, not charged).`);
   }
   if (failures.length) console.log(`\n${failures.length} failed (re-run to retry):\n${failures.join("\n")}`);
 }
