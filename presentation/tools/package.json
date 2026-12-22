@@ -1,0 +1,14 @@
+{
+  "name": "formerve-presentation-tools",
+  "private": true,
+  "type": "module",
+  "description": "Captures screenshots of formerve and builds the exhibition PDF deck.",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.1",
+    "pngjs": "^7.0.0"
+  }
+}
