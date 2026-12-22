@@ -1,0 +1,360 @@
+/* The watcher's file on the visitor: a typed sheet of old paper under the lamp. */
+
+.overlay {
+  --w: min(94vw, 600px, 66svh);
+  --ink: #2b211a;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3svh;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 40% 35%, rgba(40, 26, 12, 0.62), rgba(6, 4, 2, 0.9) 75%);
+  -webkit-backdrop-filter: blur(5px) sepia(0.4) brightness(0.7);
+  backdrop-filter: blur(5px) sepia(0.4) brightness(0.7);
+  font-family: var(--font-typewriter, "Courier New"), "Courier New", Courier, monospace;
+  animation: fade-in 0.4s ease-out both;
+}
+
+.overlay[data-stage="closing"] {
+  animation: fade-out 0.42s ease-in both;
+}
+
+.sheet {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) / 0.76);
+  padding: calc(var(--w) * 0.085) calc(var(--w) * 0.09) calc(var(--w) * 0.07) calc(var(--w) * 0.13);
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font-size: max(9px, calc(var(--w) * 0.0265));
+  line-height: 1.45;
+  border-radius: 2px;
+  background-color: #e6d8b9;
+  background-image:
+    radial-gradient(circle at 81% 63%, rgba(140, 92, 40, 0.14) 0 0.8%, transparent 2.2%),
+    radial-gradient(circle at 87% 12%, rgba(140, 92, 40, 0.12) 0 0.5%, transparent 1.6%),
+    radial-gradient(circle at 21% 91%, rgba(140, 92, 40, 0.12) 0 1%, transparent 2.6%),
+    radial-gradient(ellipse at 64% 46%, rgba(150, 105, 50, 0.09), transparent 18%),
+    linear-gradient(180deg, transparent 46.2%, rgba(255, 252, 240, 0.4) 46.45%, rgba(110, 75, 35, 0.17) 46.8%, transparent 48%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.16 0 0 0 0.32 -0.06'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.34 0 0 0 0 0.15 0 0 0 0.55 -0.2'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>"),
+    radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(125, 82, 34, 0.3) 100%);
+  background-size: auto, auto, auto, auto, auto, 240px 240px, 100% 100%, auto;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 26px 70px rgba(0, 0, 0, 0.7),
+    inset 0 0 44px rgba(120, 78, 30, 0.32),
+    inset 0 0 3px rgba(96, 62, 24, 0.5);
+  transform: rotate(-1.4deg);
+  animation: sheet-in 0.85s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.overlay[data-stage="closing"] .sheet {
+  animation: sheet-out 0.42s ease-in both;
+}
+
+/* warm light from the desk lamp across the top-left */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 8% 0%, rgba(255, 214, 140, 0.32), transparent 60%);
+  mix-blend-mode: soft-light;
+}
+
+.ch {
+  position: relative;
+  text-shadow:
+    0 0 0.6px rgba(43, 33, 26, 0.75),
+    0.4px 0.25px 0 rgba(43, 33, 26, 0.18);
+}
+
+/* two punched holes down the left margin */
+.holes span {
+  position: absolute;
+  left: 4.2%;
+  width: 3.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #120c07;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(120, 80, 36, 0.25);
+}
+.holes span:first-child {
+  top: 22%;
+}
+.holes span:last-child {
+  top: 74%;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.head p,
+.print p {
+  margin: 0;
+}
+.dot {
+  margin: 0 0.6em;
+}
+
+.title {
+  margin: 1.5em 0 0.2em;
+  font-size: 1.55em;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+.no {
+  letter-spacing: 0;
+}
+/* the number typed onto a ruled blank */
+.blank {
+  display: inline-block;
+  min-width: 5.2em;
+  padding: 0 0.3em;
+  border-bottom: 1px solid rgba(43, 33, 26, 0.55);
+  letter-spacing: 0.18em;
+}
+
+.rule {
+  height: 3px;
+  margin: 0.4em 0 1.3em;
+  border-top: 1px solid rgba(43, 33, 26, 0.6);
+  border-bottom: 1px solid rgba(43, 33, 26, 0.6);
+}
+
+.fields {
+  margin: 0;
+  display: grid;
+  row-gap: 0.55em;
+}
+.field {
+  display: grid;
+  grid-template-columns: 8.6em 1fr;
+  column-gap: 0.8em;
+}
+.label {
+  margin: 0;
+  font-size: 0.82em;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding-top: 0.15em;
+  opacity: 0.8;
+}
+.value {
+  margin: 0;
+}
+
+/* a guess, struck out with x's, typewriter fashion */
+.struck {
+  margin-right: 0.2em;
+  white-space: nowrap;
+}
+/* each letter with an x struck over it */
+.xed {
+  display: inline-grid;
+  justify-items: center;
+}
+.xed > * {
+  grid-area: 1 / 1;
+}
+.x {
+  opacity: 0.9;
+}
+
+.print {
+  position: absolute;
+  right: 9%;
+  bottom: 13%;
+  width: 19%;
+  text-align: center;
+  font-size: 0.64em;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+.printBox {
+  aspect-ratio: 0.8;
+  margin-bottom: 0.6em;
+  border: 1px dashed rgba(43, 33, 26, 0.55);
+  background: radial-gradient(ellipse 30% 34% at 52% 52%, rgba(43, 33, 26, 0.08), transparent);
+}
+
+.remarks {
+  margin-top: auto;
+  max-width: 66%;
+  min-height: 7.4em;
+}
+.remarks .label {
+  margin-bottom: 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid rgba(43, 33, 26, 0.35);
+  display: inline-block;
+}
+.remark {
+  margin: 0;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.12em;
+  margin-left: 0.08em;
+  background: var(--ink);
+  opacity: 0.8;
+  vertical-align: baseline;
+  animation: blink 1.05s steps(1) infinite;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6em;
+  margin-top: 1.8em;
+  font-size: 0.82em;
+}
+.signature {
+  width: 9em;
+  height: auto;
+  margin-bottom: -0.2em;
+  fill: none;
+  stroke: #2a2036;
+  stroke-opacity: 0.78;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* the rubber stamp, inked unevenly, at an angle */
+.stamp {
+  position: absolute;
+  left: 15%;
+  top: 64.5%;
+  padding: 0.18em 0.45em 0.12em;
+  font: 900 calc(var(--w) * 0.047) / 1 "Arial Black", "Helvetica Neue", Impact, sans-serif;
+  letter-spacing: 0.1em;
+  color: #9b2a1c;
+  border: calc(var(--w) * 0.0075) solid currentColor;
+  border-radius: calc(var(--w) * 0.01);
+  outline: calc(var(--w) * 0.0025) solid currentColor;
+  outline-offset: calc(var(--w) * 0.006);
+  transform: rotate(-9deg);
+  opacity: 0.74;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='120'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.3'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='120'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.3'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  animation: stamp-in 0.5s 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.coffee {
+  position: absolute;
+  left: -6%;
+  bottom: -5%;
+  width: 31%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.clip {
+  position: absolute;
+  left: 9%;
+  top: -3.6%;
+  width: 6.4%;
+  filter: drop-shadow(1px 2px 1.5px rgba(40, 24, 8, 0.45));
+  pointer-events: none;
+}
+
+.close {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, 2.2svh);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  font: italic 13px/1.2 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em;
+  color: rgba(214, 190, 150, 0.55);
+  cursor: pointer;
+}
+.close:hover,
+.close:focus-visible {
+  color: rgba(236, 214, 172, 0.9);
+}
+.close:focus-visible {
+  outline: 1px solid rgba(214, 190, 150, 0.5);
+  outline-offset: 2px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translate(3%, 16%) rotate(-6deg) scale(0.96);
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translate(-2%, 10%) rotate(-4deg) scale(0.97);
+  }
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.5);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .overlay[data-stage="closing"] .sheet,
+  .stamp,
+  .cursor {
+    animation: none;
+  }
+}

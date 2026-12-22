@@ -7,6 +7,7 @@ import { decodeResult } from "@/lib/shareLink";
 import { PersonalityCard } from "./PersonalityCard";
 import { TraitChart } from "./TraitChart";
 import { SelfReportCheck } from "./SelfReportCheck";
+import { CoatThumbReveal } from "./CoatThumbReveal";
 
 // Reads the result straight from the link, so a shared link shows the same page to anyone.
 export function ResultsView() {
@@ -27,6 +28,10 @@ export function ResultsView() {
 
   return (
     <main className="mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-6 py-12 lg:grid-cols-[1fr_1.1fr]">
+      {/* the thumb the watcher unhooks from his coat for you: the pay-off of the tower */}
+      <div className="lg:col-span-2">
+        <CoatThumbReveal code={result.type.code} />
+      </div>
       <PersonalityCard result={result} />
       <section className="flex flex-col gap-6">
         <div>

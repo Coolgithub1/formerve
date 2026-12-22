@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { AxisEstimate, Clip, Decision } from "@/lib/types";
 import { feedSource } from "@/lib/feed";
 import { resultsUrl } from "@/lib/shareLink";
+import { markOwnResult } from "@/lib/claimedType";
 import type { StopProgress } from "@/lib/algorithm/stopping";
 import type { WatchStats } from "@/components/feed/ReelPlayer";
 
@@ -56,6 +57,7 @@ export function useFeedSession() {
     if (result.done) {
       setPhase("done");
       const final = await feedSource.getResult(sessionId);
+      if (final) markOwnResult(final.type.code);
       router.push(final ? resultsUrl(final) : "/");
       return;
     }

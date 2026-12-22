@@ -1,0 +1,392 @@
+/* The visitor's replies: cream admission tickets with punched corners, an inked outline and a
+   hard offset shadow, dealt up from the bottom edge of the frame. */
+
+.dock {
+  --ink: #1a110a;
+  --shadow: #120c07;
+  --oxblood: #8e2b17;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(18px, 4svh);
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 18px 44px;
+  max-width: min(96vw, 1180px);
+  margin: 0;
+  padding: 0 0 0 34px; /* room for the pointing hand on the first ticket */
+  list-style: none;
+}
+
+/* ---- one ticket ---------------------------------------------------------------- */
+
+.slot {
+  position: relative;
+  display: flex;
+  transform-origin: 50% 100%;
+  animation: deal-in 620ms cubic-bezier(0.2, 1.25, 0.4, 1) both;
+  animation-delay: calc(90ms + var(--i) * 120ms);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  rotate: var(--tilt);
+  translate: 0 0;
+  transition:
+    translate 220ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    rotate 220ms ease-out;
+}
+
+.card[data-active] {
+  translate: 0 -12px;
+  rotate: 0deg;
+  animation: wiggle 460ms ease-out;
+}
+
+.ticket {
+  display: flex;
+  width: 100%;
+  filter:
+    drop-shadow(2.5px 0 0 var(--ink))
+    drop-shadow(-2.5px 0 0 var(--ink))
+    drop-shadow(0 2.5px 0 var(--ink))
+    drop-shadow(0 -2.5px 0 var(--ink))
+    drop-shadow(5px 6px 0 var(--shadow));
+  transition: filter 220ms ease-out;
+}
+
+.card[data-active] .ticket {
+  filter:
+    drop-shadow(2.5px 0 0 var(--ink))
+    drop-shadow(-2.5px 0 0 var(--ink))
+    drop-shadow(0 2.5px 0 var(--ink))
+    drop-shadow(0 -2.5px 0 var(--ink))
+    drop-shadow(8px 12px 0 var(--shadow));
+}
+
+.paper {
+  --notch: 9px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 190px;
+  max-width: 340px;
+  background:
+    radial-gradient(circle, rgba(122, 90, 46, 0.2) 0.9px, transparent 1.3px) 0 0 / 6px 6px,
+    radial-gradient(ellipse at 85% 110%, rgba(140, 94, 40, 0.28), transparent 55%),
+    linear-gradient(172deg, #fbf0d4 10%, #e6d1a1 95%);
+  box-shadow: inset 0 0 18px rgba(130, 86, 34, 0.32);
+  /* the punched-out corners of a ticket */
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom right / 51% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom right / 51% 51% no-repeat;
+}
+
+/* printed double rules along the top and bottom */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 5px 4px;
+  border-top: 3px double rgba(26, 17, 10, 0.55);
+  border-bottom: 3px double rgba(26, 17, 10, 0.55);
+  pointer-events: none;
+}
+
+.stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 12px 9px 12px 14px;
+  border-right: 2px dashed rgba(26, 17, 10, 0.5);
+  line-height: 1;
+}
+
+.no {
+  font-family: var(--font-typewriter, "Courier New"), "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.num {
+  font-family: var(--font-rye), "Rockwell", serif;
+  font-size: 20px;
+}
+
+.label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 17px 22px 16px 18px;
+  font-family: var(--font-rye), "Rockwell", serif;
+  font-size: clamp(16px, 0.9vw + 8.5px, 22px);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+/* ---- the pointing hand ---------------------------------------------------------- */
+
+.hand {
+  position: absolute;
+  z-index: 1;
+  left: -38px;
+  top: 50%;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "DejaVu Sans", "Apple Symbols", serif;
+  font-variant-emoji: text;
+  font-size: 42px;
+  line-height: 1;
+  color: #fbf0d4;
+  text-shadow:
+    1.5px 0 0 var(--ink),
+    -1.5px 0 0 var(--ink),
+    0 1.5px 0 var(--ink),
+    0 -1.5px 0 var(--ink),
+    3px 3px 0 var(--shadow);
+  opacity: 0;
+  transform: translate(-10px, -52%) scale(0.6);
+  transition:
+    opacity 160ms ease-out,
+    transform 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  pointer-events: none;
+}
+
+.card[data-active] .hand {
+  opacity: 1;
+  transform: translate(0, -52%) scale(1);
+  animation: point 760ms ease-in-out 260ms infinite;
+}
+
+/* ---- picking -------------------------------------------------------------------- */
+
+.stamp {
+  position: absolute;
+  left: calc(50% + 18px);
+  top: 50%;
+  padding: 3px 9px 2px;
+  border: 4px double var(--oxblood);
+  border-radius: 5px;
+  color: var(--oxblood);
+  font-family: var(--font-rye), "Rockwell", serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgba(251, 240, 212, 0.55);
+  box-shadow: 0 0 0 1px rgba(142, 43, 23, 0.25);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  pointer-events: none;
+}
+
+.slot[data-state="picked"] {
+  z-index: 1;
+  animation: stamp-down 350ms ease-out both;
+}
+
+.slot[data-state="picked"] .card {
+  translate: 0 -8px;
+  rotate: 0deg;
+  animation: none;
+  cursor: default;
+}
+
+.slot[data-state="picked"] .hand {
+  opacity: 0;
+  animation: none;
+}
+
+.slot[data-state="picked"] .stamp {
+  animation: stamp-ink 200ms cubic-bezier(0.5, 0, 0.75, 0) 60ms both;
+}
+
+.slot[data-state="dropped"] {
+  animation: drop-away 300ms cubic-bezier(0.55, 0, 0.9, 0.5) both;
+  animation-delay: calc(var(--i) * 25ms);
+}
+
+.slot[data-state="dropped"] .card {
+  cursor: default;
+}
+
+/* ---- keyframes ------------------------------------------------------------------ */
+
+@keyframes deal-in {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) translateY(130%) rotateX(80deg) rotate(calc(var(--tilt) * 4));
+  }
+  35% {
+    opacity: 1;
+  }
+  62% {
+    transform: perspective(700px) translateY(-10%) rotateX(-12deg) rotate(calc(var(--tilt) * -0.6));
+  }
+  82% {
+    transform: perspective(700px) translateY(2%) rotateX(4deg) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wiggle {
+  0% { rotate: var(--tilt); }
+  30% { rotate: -2.6deg; }
+  55% { rotate: 1.8deg; }
+  78% { rotate: -0.8deg; }
+  100% { rotate: 0deg; }
+}
+
+@keyframes point {
+  0%, 100% { transform: translate(0, -52%) scale(1); }
+  50% { transform: translate(5px, -52%) scale(1); }
+}
+
+@keyframes stamp-down {
+  0% { transform: none; opacity: 1; }
+  22% { transform: scale(1.07); }
+  40% { transform: scale(0.95) translateY(3px); }
+  58% { transform: scale(1.01); }
+  72% { transform: none; opacity: 1; }
+  100% { transform: translateY(-26px) scale(0.97); opacity: 0; }
+}
+
+@keyframes stamp-ink {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-24deg) scale(2.4); }
+  100% { opacity: 0.94; transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
+}
+
+@keyframes drop-away {
+  0% { transform: none; opacity: 1; }
+  100% {
+    transform: translateY(150%) rotate(calc(var(--tilt) * 5));
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---- narrow phones: a vertical stack -------------------------------------------- */
+
+@media (max-width: 560px) {
+  .dock {
+    bottom: max(14px, 3svh);
+  }
+  .row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 13px;
+    width: min(100%, 360px);
+    padding-left: 32px;
+    padding-right: 10px;
+  }
+  .slot {
+    width: 100%;
+  }
+  .paper {
+    min-width: 0;
+    max-width: none;
+  }
+  .label {
+    padding: 12px 14px 11px;
+    font-size: 16px;
+  }
+  .stub {
+    padding: 9px 8px 9px 13px;
+  }
+  .num {
+    font-size: 17px;
+  }
+  .card[data-active] {
+    translate: 0 -4px;
+  }
+  .hand {
+    font-size: 34px;
+    left: -32px;
+  }
+  .card {
+    rotate: calc(var(--tilt) * 0.4);
+  }
+  .stamp {
+    font-size: 13px;
+  }
+}
+
+/* ---- reduced motion: no flips, tilts or wiggles; just fades ----------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    animation: fade-in 260ms ease-out both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  .card,
+  .card[data-active],
+  .slot[data-state="picked"] .card {
+    rotate: 0deg;
+    translate: 0 0;
+    animation: none;
+    transition: none;
+  }
+  .ticket {
+    transition: none;
+  }
+  .hand,
+  .card[data-active] .hand {
+    transform: translate(0, -52%);
+    animation: none;
+  }
+  .slot[data-state="picked"] {
+    animation: fade-out 200ms ease-in 150ms both;
+  }
+  .slot[data-state="picked"] .stamp {
+    animation: fade-in 120ms ease-out both;
+    opacity: 0.92;
+  }
+  .slot[data-state="dropped"] {
+    animation: fade-out 200ms ease-in both;
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "INTJ": {
+    "width": 72,
+    "height": 237,
+    "hookY": 18
+  },
+  "INTP": {
+    "width": 72,
+    "height": 243,
+    "hookY": 18
+  },
+  "ENTJ": {
+    "width": 66,
+    "height": 243,
+    "hookY": 18
+  },
+  "ENTP": {
+    "width": 66,
+    "height": 234,
+    "hookY": 18
+  },
+  "INFJ": {
+    "width": 72,
+    "height": 231,
+    "hookY": 18
+  },
+  "INFP": {
+    "width": 114,
+    "height": 228,
+    "hookY": 18
+  },
+  "ENFJ": {
+    "width": 78,
+    "height": 225,
+    "hookY": 18
+  },
+  "ENFP": {
+    "width": 186,
+    "height": 231,
+    "hookY": 18
+  },
+  "ISTJ": {
+    "width": 78,
+    "height": 243,
+    "hookY": 18
+  },
+  "ISFJ": {
+    "width": 66,
+    "height": 231,
+    "hookY": 18
+  },
+  "ESTJ": {
+    "width": 60,
+    "height": 225,
+    "hookY": 18
+  },
+  "ESFJ": {
+    "width": 72,
+    "height": 249,
+    "hookY": 18
+  },
+  "ISTP": {
+    "width": 66,
+    "height": 231,
+    "hookY": 18
+  },
+  "ISFP": {
+    "width": 78,
+    "height": 237,
+    "hookY": 18
+  },
+  "ESTP": {
+    "width": 144,
+    "height": 225,
+    "hookY": 18
+  },
+  "ESFP": {
+    "width": 72,
+    "height": 228,
+    "hookY": 18
+  }
+}

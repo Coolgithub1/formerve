@@ -1,0 +1,11 @@
+{
+  "name": "test-synthetic",
+  "cellW": 320,
+  "cellH": 240,
+  "sheetCols": 8,
+  "gazeCols": 7,
+  "gazeRows": 5,
+  "blinkStart": 35,
+  "blinkCount": 8,
+  "blinkClosed": 4
+}

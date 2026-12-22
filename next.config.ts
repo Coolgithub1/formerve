@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // /feed/ -> out/feed/index.html, which every static host (including GitHub Pages) serves correctly.
   trailingSlash: true,
   basePath,
+  // the dev-only Next.js badge would sit on top of the mute button (bottom-left)
+  devIndicators: { position: "bottom-right" },
 };
 
 export default nextConfig;

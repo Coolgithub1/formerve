@@ -1,0 +1,48 @@
+/* The old-film treatment over the tower's fisheye (see FilmOverlay.tsx and Iris.tsx). */
+
+/* Covers the cam div. No clip-path, opacity or z-index here: any of them would make this a
+ * stacking context, and the layers' blend modes would then blend with nothing instead of the
+ * picture underneath. Each layer is clipped to the frame circle itself. */
+.film {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* clipped to the same circle the shader draws (radius 0.487 of the width) */
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  clip-path: circle(48.7% at 50% 50%);
+}
+
+/* exposure dips, the burnt edge, dark specks, hairs and scratches */
+.darken {
+  mix-blend-mode: multiply;
+}
+
+/* exposure peaks, white specks and scratches, the light half of the grain */
+.lighten {
+  mix-blend-mode: screen;
+}
+
+/* the dust motes in the room light: pale, so a plain composite does */
+.motes {
+  mix-blend-mode: normal;
+}
+
+/* the iris: a black layer over the whole cam with a hole in it */
+.iris {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.irisHidden {
+  visibility: hidden;
+}

@@ -1,0 +1,432 @@
+/* A shop display of paper price tags on strings, hung from brass rails at the bottom of the frame. */
+
+.dock {
+  --ink: #1a110a;
+  --shadow: #120c07;
+  /* tag width/height, string length and the punched hole's height on the tag */
+  --tw: clamp(54px, min(7.4vw, 9.6svh), 92px);
+  --th: calc(var(--tw) * 1.12);
+  --sl: calc(var(--tw) * 0.24);
+  --gap: calc(var(--tw) * 0.3);
+  --rail: max(8px, calc(var(--tw) * 0.13));
+  --hole-y: calc(var(--th) * 0.13);
+  --lift: calc(var(--tw) * 0.12);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(8px, 1.6svh);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.rack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--tw) * 0.1);
+}
+
+/* ---- one rail with its tags --------------------------------------------------------- */
+
+.shelf {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 calc(var(--tw) * 0.45);
+  animation: shelf-in 520ms cubic-bezier(0.2, 1.1, 0.4, 1) both;
+  animation-delay: calc(var(--r) * 90ms);
+}
+
+.rail {
+  position: relative;
+  align-self: stretch;
+  height: var(--rail);
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fbe7a8 0%, #d9b76a 28%, #a98340 62%, #6a4c1c 100%);
+  box-shadow: 3px 4px 0 var(--shadow);
+}
+
+/* the brass end-caps */
+.bracket {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--rail) * 1.9);
+  height: calc(var(--rail) * 1.9);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c0 0 12%, #d9b76a 30%, #8a6a2e 75%, #5a4118);
+  box-shadow: 2px 3px 0 var(--shadow);
+  transform: translateY(-50%);
+}
+.bracket[data-side="left"] {
+  left: calc(var(--rail) * -1.2);
+}
+.bracket[data-side="right"] {
+  right: calc(var(--rail) * -1.2);
+}
+
+.pegs {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tw));
+  column-gap: var(--gap);
+  margin-top: calc(var(--rail) * -0.5);
+}
+
+.peg {
+  position: relative;
+  animation: hang-on 640ms cubic-bezier(0.25, 1.4, 0.45, 1) both;
+  animation-delay: calc(140ms + var(--i) * 28ms);
+}
+
+/* ---- the hanging tag ------------------------------------------------------------------ */
+
+.hanger {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--tw);
+  margin: 0;
+  padding: 0 0 calc(var(--tw) * 0.08);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 0;
+  animation: sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
+}
+
+.hanger[data-active] {
+  z-index: 2;
+  animation: swing 1150ms ease-out both;
+}
+
+/* a little brass ring around the rail */
+.hook {
+  position: absolute;
+  top: calc(var(--rail) * -0.55);
+  left: 50%;
+  width: calc(var(--rail) * 1.05);
+  height: calc(var(--rail) * 1.7);
+  border: 2px solid #6a4c1c;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #e8c97e;
+  transform: translateX(-50%);
+}
+
+.string {
+  position: relative;
+  z-index: 3;
+  width: 2px;
+  height: calc(var(--sl) + var(--hole-y) + var(--rail) * 0.3);
+  margin-bottom: calc(var(--hole-y) * -1);
+  border-radius: 1px;
+  background: linear-gradient(90deg, #2a1a0c, #8a6a44 50%, #2a1a0c);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  transition: height 240ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* the string takes up the slack as its tag lifts */
+.hanger[data-active] .string {
+  height: calc(var(--sl) + var(--hole-y) + var(--rail) * 0.3 - var(--lift));
+}
+
+.tag {
+  position: relative;
+  display: block;
+  width: var(--tw);
+  height: var(--th);
+  filter:
+    drop-shadow(1.75px 0 0 var(--ink))
+    drop-shadow(-1.75px 0 0 var(--ink))
+    drop-shadow(0 1.75px 0 var(--ink))
+    drop-shadow(0 -1.75px 0 var(--ink))
+    drop-shadow(3px 4px 0 var(--shadow));
+  transform-origin: 50% var(--hole-y);
+  translate: 0 0;
+  scale: 1;
+  transition:
+    translate 240ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    scale 240ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 240ms ease-out;
+}
+
+.hanger[data-active] .tag {
+  translate: 0 calc(var(--lift) * -1);
+  scale: 1.13;
+  filter:
+    drop-shadow(1.75px 0 0 var(--ink))
+    drop-shadow(-1.75px 0 0 var(--ink))
+    drop-shadow(0 1.75px 0 var(--ink))
+    drop-shadow(0 -1.75px 0 var(--ink))
+    drop-shadow(6px 9px 0 var(--shadow));
+}
+
+.paper {
+  --p1: #fbf0d4;
+  --p2: #e6d1a1;
+  --hole: calc(var(--tw) * 0.055);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--hole-y) * 1.25);
+  background:
+    radial-gradient(circle, rgba(122, 90, 46, 0.2) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
+    radial-gradient(ellipse at 80% 105%, rgba(140, 94, 40, 0.3), transparent 60%),
+    linear-gradient(168deg, var(--p1) 15%, var(--p2) 100%);
+  box-shadow: inset 0 0 12px rgba(130, 86, 34, 0.3);
+  clip-path: polygon(24% 0, 76% 0, 100% 19%, 100% 100%, 0 100%, 0 19%);
+  -webkit-mask: radial-gradient(circle at 50% var(--hole-y), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+  mask: radial-gradient(circle at 50% var(--hole-y), transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+}
+
+.peg:nth-child(even) .paper {
+  --p1: #f7e7c0;
+  --p2: #dfc690;
+}
+
+.letters {
+  font-family: var(--font-rye), "Rockwell", serif;
+  font-size: calc(var(--tw) * 0.27);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.rule {
+  width: 62%;
+  margin-top: calc(var(--tw) * 0.07);
+  border-top: 1.5px dashed rgba(26, 17, 10, 0.45);
+}
+
+/* the brass reinforcement ring round the hole */
+.eyelet {
+  position: absolute;
+  top: var(--hole-y);
+  left: 50%;
+  width: calc(var(--tw) * 0.17);
+  height: calc(var(--tw) * 0.17);
+  border: max(2px, calc(var(--tw) * 0.028)) solid #c29b4f;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(26, 17, 10, 0.55),
+    0 0 0 1px rgba(26, 17, 10, 0.55);
+  transform: translate(-50%, -50%);
+}
+
+/* ---- "never mind" --------------------------------------------------------------------- */
+
+.cancel {
+  margin-top: calc(var(--tw) * 0.06);
+  padding: 4px 12px;
+  border: 0;
+  background: none;
+  color: #e3cf9f;
+  font-family: var(--font-typewriter, "Courier New"), "Courier New", monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-decoration: underline dotted rgba(227, 207, 159, 0.7);
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 0 #000, 0 0 8px #000;
+  pointer-events: auto;
+  outline: none;
+  animation: fade-in 400ms ease-out 500ms both;
+  transition: color 150ms ease-out;
+}
+.cancel:hover,
+.cancel:focus-visible {
+  color: #fbf0d4;
+  text-decoration-style: solid;
+}
+.cancel:focus-visible {
+  outline: 1.5px dashed #e3cf9f;
+  outline-offset: 2px;
+}
+
+/* ---- picking: the tag is yanked off its string ----------------------------------------- */
+
+.peg[data-state="picked"] {
+  z-index: 5;
+}
+
+.peg[data-state="picked"] .hanger {
+  animation: none;
+  rotate: 0deg;
+  cursor: default;
+}
+
+.peg[data-state="picked"] .tag {
+  transition: none;
+  animation: yank 600ms cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+
+.peg[data-state="picked"] .string {
+  animation:
+    recoil 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    fade-out 220ms ease-in 360ms both;
+}
+
+.peg[data-state="picked"] .hook {
+  animation: fade-out 220ms ease-in 360ms both;
+}
+
+.peg[data-state="other"] {
+  animation: fall-off 340ms ease-in both;
+  animation-delay: calc(90ms + var(--i) * 12ms);
+}
+
+.peg[data-state] .hanger {
+  pointer-events: none;
+}
+
+.dock[data-state="picked"] .rail,
+.dock[data-state="picked"] .cancel {
+  animation: fade-out 300ms ease-in 220ms both;
+}
+
+.dock[data-state="leaving"] .rack,
+.dock[data-state="leaving"] .cancel {
+  animation: rack-out 280ms ease-in both;
+}
+
+/* ---- keyframes ------------------------------------------------------------------------- */
+
+@keyframes shelf-in {
+  from { opacity: 0; transform: translateY(40%); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hang-on {
+  0% { opacity: 0; transform: translateY(-40%) rotate(-14deg); }
+  30% { opacity: 1; }
+  55% { transform: translateY(4%) rotate(9deg); }
+  78% { transform: rotate(-4deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes sway {
+  from { rotate: calc(var(--sway) * -1); }
+  to { rotate: var(--sway); }
+}
+
+@keyframes swing {
+  0% { rotate: 0deg; }
+  16% { rotate: 11deg; }
+  36% { rotate: -8deg; }
+  56% { rotate: 4.5deg; }
+  76% { rotate: -2deg; }
+  100% { rotate: 0deg; }
+}
+
+@keyframes yank {
+  0% { transform: none; opacity: 1; }
+  20% { transform: translateY(calc(var(--tw) * -0.42)) rotate(-12deg) scale(1.16); }
+  75% { opacity: 1; }
+  100% {
+    transform: translate(var(--fly-x, 0), var(--fly-y, -200px)) rotate(16deg) scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes recoil {
+  0% { transform: scaleY(1); }
+  35% { transform: scaleY(0.18); }
+  100% { transform: scaleY(0.42) rotate(14deg); }
+}
+
+@keyframes fall-off {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(35%) rotate(calc((var(--i) % 3 - 1) * 9deg)); }
+}
+
+@keyframes rack-out {
+  to { opacity: 0; transform: translateY(18%); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---- phones: four rails of four, wider tags -------------------------------------------- */
+
+@media (max-width: 560px) {
+  .dock {
+    --tw: min(19vw, 84px);
+    --th: calc(var(--tw) * 0.72);
+    --sl: 9px;
+    --gap: calc(var(--tw) * 0.2);
+    --rail: 7px;
+    --hole-y: calc(var(--th) * 0.16);
+    bottom: max(6px, 1.2svh);
+  }
+  .rack {
+    gap: 4px;
+  }
+  .letters {
+    font-size: calc(var(--tw) * 0.24);
+  }
+  .paper {
+    padding-top: calc(var(--hole-y) * 1.4);
+    clip-path: polygon(18% 0, 82% 0, 100% 24%, 100% 100%, 0 100%, 0 24%);
+  }
+  .rule {
+    margin-top: 4px;
+  }
+}
+
+/* ---- reduced motion: tags hang still; things just fade ---------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf,
+  .peg {
+    animation: fade-in 260ms ease-out both;
+  }
+  .hanger,
+  .hanger[data-active] {
+    animation: none;
+    rotate: 0deg;
+  }
+  .hanger[data-active] .string {
+    height: calc(var(--sl) + var(--hole-y) + var(--rail) * 0.3);
+  }
+  .tag,
+  .hanger[data-active] .tag {
+    translate: 0 0;
+    scale: 1;
+    transition: none;
+  }
+  .hanger[data-active] .paper {
+    --p1: #fffbe8;
+    --p2: #f0dfb4;
+  }
+  .peg[data-state="picked"] .tag {
+    animation: fade-out 300ms ease-in 250ms both;
+  }
+  .peg[data-state="picked"] .string,
+  .peg[data-state="picked"] .hook {
+    animation: fade-out 300ms ease-in 250ms both;
+  }
+  .peg[data-state="other"],
+  .dock[data-state="leaving"] .rack,
+  .dock[data-state="leaving"] .cancel {
+    animation: fade-out 240ms ease-in both;
+  }
+}
