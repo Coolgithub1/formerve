@@ -44,7 +44,7 @@ export function choosePerch(spots: Spot[], obstacles: Obstacle[], sizes: Sizes, 
       const him: Rect = { left: spot.x - body.width / 2, right: spot.x + body.width / 2, top: spot.y - body.height, bottom: spot.y };
       const hidden = obstacles.reduce((sum, o) => sum + o.weight * (overlap(box, o) + overlap(him, o)), 0);
       const outside = area(box) - overlap(box, screen) + (area(him) - overlap(him, screen));
-      const shifted = Math.abs(left - (flip ? tipX - bubble.width : tipX)) * bubble.height * 0.5;
+      const shifted = Math.abs(left - (flip ? tipX - bubble.width : tipX)) * bubble.height * 4; // else the tail leaves his mouth
       const same = last !== null && Math.hypot(last.x - spot.x, last.y - spot.y) < body.width;
       return { ...spot, flip, bubble: box, cost: hidden + outside * 6 + shifted + (same ? Infinity : 0) };
     }),
