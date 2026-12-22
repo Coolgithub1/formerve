@@ -1,180 +1,155 @@
-import { TRAITS, type PersonalityResult } from "@/lib/types";
-import { AXES, dominantPole } from "@/lib/algorithm/traits";
+import type { PersonalityResult } from "@/lib/types";
+import { assetUrl } from "@/lib/assetUrl";
+import { RECEIPT_HEIGHT, RECEIPT_WIDTH, receiptFor } from "@/components/results/receipts";
+import { printStats } from "@/components/results/receiptPrint";
 
-// Draws a result as a 1080x1920 (9:16) image for an Instagram story.
-// Instagram covers roughly the top 250px (profile bar) and bottom 340px (reply box),
-// so everything important sits between those.
+// Draws a result as a 1080x1920 (9:16) image for an Instagram story: the thumb's receipt, hanging
+// out of its slot in the lining of the watcher's coat. Instagram covers the top (profile bar) and
+// the bottom (reply box), so the receipt's print and the address sit between those.
 
 export const STORY_WIDTH = 1080;
 export const STORY_HEIGHT = 1920;
 
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
-const SIDE = 96;
+/** The slot's position, the receipt's width on the image, and how much blank paper is still inside. */
+const SLOT_Y = 214;
+const PAPER_WIDTH = 508;
+const TUCKED = 50;
 
 /** Renders the story image. `siteLabel` is the address printed at the bottom, e.g. "coolgithub1.github.io/formerve". */
 export async function renderStoryImage(result: PersonalityResult, siteLabel: string): Promise<Blob> {
+  const receipt = receiptFor(result.type.code);
+  if (!receipt) throw new Error(`No receipt for ${result.type.code}`);
   const canvas = document.createElement("canvas");
   canvas.width = STORY_WIDTH;
   canvas.height = STORY_HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available");
-  await document.fonts?.ready;
+  const picture = await loadImage(assetUrl(receipt.src));
 
-  drawBackground(ctx, result.type.colors);
+  drawLining(ctx);
 
-  ctx.fillStyle = "#fff";
-  ctx.textBaseline = "alphabetic";
+  const scale = PAPER_WIDTH / RECEIPT_WIDTH;
+  const left = (STORY_WIDTH - PAPER_WIDTH) / 2;
+  const slit = SLOT_Y + 17;
+  const paper = tornPaper(slit, left, scale);
 
-  ctx.globalAlpha = 0.8;
-  ctx.font = `600 38px ${SANS}`;
-  spacedText(ctx, "MY SCROLLMI TYPE", SIDE, 300, 8);
-  ctx.globalAlpha = 1;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 16;
+  ctx.fillStyle = "#f7f7f1";
+  ctx.fill(paper);
+  ctx.restore();
 
-  ctx.font = `700 250px ${MONO}`;
-  spacedText(ctx, result.type.code, SIDE - 8, 545, 28);
+  drawSlot(ctx, left - 34, SLOT_Y, PAPER_WIDTH + 68);
 
-  ctx.font = `700 92px ${SANS}`;
-  ctx.fillText(result.type.name, SIDE, 675);
+  ctx.save();
+  ctx.clip(paper);
+  ctx.translate(left, slit - TUCKED * scale);
+  ctx.scale(scale, scale);
+  ctx.drawImage(picture, 0, 0, RECEIPT_WIDTH, RECEIPT_HEIGHT);
+  ctx.fillStyle = ctx.strokeStyle = "#050505";
+  for (const { d, matrix, stroke } of printStats(result.scores, receipt.rule)) {
+    ctx.save();
+    if (matrix) ctx.transform(...matrix);
+    const path = new Path2D(d);
+    ctx.fill(path);
+    if (stroke) {
+      ctx.lineWidth = stroke;
+      ctx.stroke(path);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
 
-  ctx.globalAlpha = 0.9;
-  ctx.font = `400 46px ${SANS}`;
-  wrapText(ctx, result.type.description, SIDE, 758, STORY_WIDTH - SIDE * 2, 64, 3);
-  ctx.globalAlpha = 1;
+  // the shade the slot throws on the paper
+  const shade = ctx.createLinearGradient(0, slit, 0, slit + 34);
+  shade.addColorStop(0, "rgba(20,12,6,0.6)");
+  shade.addColorStop(1, "rgba(20,12,6,0)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(left, slit, PAPER_WIDTH, 34);
 
-  drawAxes(ctx, result, 965);
-  drawFooter(ctx, siteLabel, 1540);
+  drawAddress(ctx, siteLabel, 1690);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not create the image"))), "image/png"),
   );
 }
 
-function drawBackground(ctx: CanvasRenderingContext2D, [from, to]: [string, string]) {
-  // Same 160° gradient as the results card.
-  const bg = ctx.createLinearGradient(STORY_WIDTH * 0.2, 0, STORY_WIDTH * 0.8, STORY_HEIGHT);
-  bg.addColorStop(0, from);
-  bg.addColorStop(1, to);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
-
-  // Soft glows for depth.
-  for (const [x, y, r, alpha] of [
-    [900, 260, 520, 0.18],
-    [120, 1500, 640, 0.12],
-  ] as const) {
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
-    glow.addColorStop(0, `rgba(255,255,255,${alpha})`);
-    glow.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
-  }
-
-  // Darken toward the bottom so the white text and bars stay readable on any palette.
-  const shade = ctx.createLinearGradient(0, STORY_HEIGHT * 0.35, 0, STORY_HEIGHT);
-  shade.addColorStop(0, "rgba(0,0,0,0)");
-  shade.addColorStop(1, "rgba(0,0,0,0.55)");
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
-}
-
-function drawAxes(ctx: CanvasRenderingContext2D, result: PersonalityResult, top: number) {
-  const panelHeight = 500;
-  ctx.fillStyle = "rgba(0,0,0,0.22)";
-  roundRect(ctx, SIDE - 36, top, STORY_WIDTH - (SIDE - 36) * 2, panelHeight, 44);
-  ctx.fill();
-
-  const rowGap = 108;
-  TRAITS.forEach((trait, i) => {
-    const axis = AXES[trait];
-    const score = result.scores[trait];
-    const pole = dominantPole(trait, score);
-    const y = top + 88 + i * rowGap;
-
-    ctx.fillStyle = "#fff";
-    ctx.font = `600 36px ${SANS}`;
-    ctx.fillText(pole.label, SIDE, y);
-    ctx.globalAlpha = 0.65;
-    ctx.textAlign = "right";
-    ctx.fillText(`${pole.percent}%`, STORY_WIDTH - SIDE, y);
-    ctx.textAlign = "left";
-    ctx.globalAlpha = 1;
-
-    const barY = y + 34;
-    const barLeft = SIDE + 54;
-    const barRight = STORY_WIDTH - SIDE - 54;
-    ctx.font = `700 34px ${SANS}`;
-    ctx.globalAlpha = score <= 50 ? 1 : 0.35;
-    ctx.fillText(axis.low.letter, SIDE, barY + 12);
-    ctx.globalAlpha = score > 50 ? 1 : 0.35;
-    ctx.textAlign = "right";
-    ctx.fillText(axis.high.letter, STORY_WIDTH - SIDE, barY + 12);
-    ctx.textAlign = "left";
-    ctx.globalAlpha = 1;
-
-    ctx.fillStyle = "rgba(255,255,255,0.22)";
-    roundRect(ctx, barLeft, barY - 8, barRight - barLeft, 16, 8);
-    ctx.fill();
-    const markerX = barLeft + ((barRight - barLeft) * score) / 100;
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(markerX, barY, 19, 0, Math.PI * 2);
-    ctx.fill();
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`Could not load ${src}`));
+    img.src = src;
   });
 }
 
-function drawFooter(ctx: CanvasRenderingContext2D, siteLabel: string, y: number) {
-  ctx.font = `600 40px ${SANS}`;
-  const text = `What's yours? ${siteLabel}`;
-  const width = Math.min(ctx.measureText(text).width, STORY_WIDTH - SIDE * 2 - 80);
-  const pillWidth = width + 80;
-  const x = (STORY_WIDTH - pillWidth) / 2;
-  ctx.fillStyle = "#fff";
-  roundRect(ctx, x, y - 58, pillWidth, 92, 46);
+/** The paper's outline from the slit down to its torn, saw-toothed end. */
+function tornPaper(top: number, left: number, scale: number): Path2D {
+  const bottom = top + (RECEIPT_HEIGHT - TUCKED) * scale;
+  const teeth = 32;
+  const tooth = PAPER_WIDTH / teeth;
+  const path = new Path2D();
+  path.moveTo(left, top);
+  path.lineTo(left + PAPER_WIDTH, top);
+  for (let i = teeth; i > 0; i--) {
+    path.lineTo(left + tooth * i, bottom);
+    path.lineTo(left + tooth * (i - 0.5), bottom - tooth / 2);
+  }
+  path.lineTo(left, bottom);
+  path.closePath();
+  return path;
+}
+
+/** Deep brown velvet with soft folds, a pool of lamplight, dark corners and the stitched seam. */
+function drawLining(ctx: CanvasRenderingContext2D) {
+  const velvet = ctx.createRadialGradient(540, 800, 60, 540, 860, 1250);
+  velvet.addColorStop(0, "#4a3527");
+  velvet.addColorStop(0.5, "#271911");
+  velvet.addColorStop(1, "#0f0906");
+  ctx.fillStyle = velvet;
+  ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
+
+  const fold = 154;
+  for (let x = 0; x < STORY_WIDTH; x += fold) {
+    const g = ctx.createLinearGradient(x, 0, x + fold, 0);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(0.42, "rgba(0,0,0,0.26)");
+    g.addColorStop(0.7, "rgba(255,220,170,0.05)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, fold, STORY_HEIGHT);
+  }
+
+  ctx.strokeStyle = "rgba(214,178,112,0.34)";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([18, 14]);
+  ctx.strokeRect(34, 34, STORY_WIDTH - 68, STORY_HEIGHT - 68);
+  ctx.setLineDash([]);
+}
+
+/** The brass plate with the dark slit the receipt comes out of. */
+function drawSlot(ctx: CanvasRenderingContext2D, x: number, y: number, width: number) {
+  const brass = ctx.createLinearGradient(0, y, 0, y + 44);
+  brass.addColorStop(0, "#f0d79a");
+  brass.addColorStop(0.45, "#b88c43");
+  brass.addColorStop(1, "#6b4a1c");
+  ctx.fillStyle = brass;
+  roundRect(ctx, x, y, width, 44, 12);
   ctx.fill();
-  ctx.fillStyle = "#111";
+  ctx.fillStyle = "#0c0704";
+  roundRect(ctx, x + 22, y + 13, width - 44, 17, 8);
+  ctx.fill();
+}
+
+function drawAddress(ctx: CanvasRenderingContext2D, siteLabel: string, y: number) {
   ctx.textAlign = "center";
-  ctx.fillText(text, STORY_WIDTH / 2, y + 2, STORY_WIDTH - SIDE * 2 - 80);
-  ctx.textAlign = "left";
-}
-
-/** Draws text with extra space between characters (canvas letterSpacing isn't supported everywhere). */
-function spacedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
-  let cursor = x;
-  for (const ch of text) {
-    ctx.fillText(ch, cursor, y);
-    cursor += ctx.measureText(ch).width + spacing;
-  }
-}
-
-/** Word-wraps text into at most `maxLines` lines, ending with "…" if it doesn't fit. */
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number,
-  maxLines: number,
-) {
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = next;
-    }
-  }
-  if (line) lines.push(line);
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "…");
-  }
-  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#f3e4bd";
+  ctx.font = `600 36px ${SANS}`;
+  ctx.fillText(`What's yours? ${siteLabel}`, STORY_WIDTH / 2, y, STORY_WIDTH - 160);
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

@@ -7,7 +7,7 @@ import styles from "./ClaimSlip.module.css";
 // When the visitor tells the thumb in the trench coat their type, the watcher files it: a small
 // typed index card slides into the top-left corner, paper-clipped, and types itself out letter by
 // letter, "SUBJECT CLAIMS TO BE:" and then the four letters, big. Then a red rubber stamp thumps
-// down across it at an angle: UNVERIFIED. (The quiz will verify it; see CoatThumbReveal.)
+// down across it at an angle: UNVERIFIED. (The quiz will verify it; see ThumbReceipt.)
 
 const HEADER = "SUBJECT CLAIMS TO BE:";
 /** Typing rhythm, in ms. */

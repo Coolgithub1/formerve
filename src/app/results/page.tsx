@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Rye } from "next/font/google";
 import { ResultsView } from "@/components/results/ResultsView";
 
-// The same old-timey woodtype face as the tower, for the watcher's last word (CoatThumbReveal).
+// The same old-timey woodtype face as the tower, for the watcher's last word (ThumbReceipt).
 const rye = Rye({ weight: "400", subsets: ["latin"], variable: "--font-rye" });
 
 // Share page: /results/?t=INFP&s=...  The result is in the link itself (see lib/shareLink.ts).
