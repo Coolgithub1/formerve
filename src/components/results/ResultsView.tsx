@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { decodeResult } from "@/lib/shareLink";
-import { TraitChart } from "./TraitChart";
+import { Analysis } from "./analysis/Analysis";
 import { SelfReportCheck } from "./SelfReportCheck";
 import { ThumbReceipt } from "./ThumbReceipt";
 import { ShareActions } from "./ShareActions";
@@ -42,16 +42,9 @@ export function ResultsView() {
       {/* the watcher's last word: your thumb, printed on a receipt */}
       <ThumbReceipt result={result} onShare={copyLink} shared={shared} />
       {/* on wide screens this sits beside the receipt, so it waits for it rather than give it away */}
-      <section className="after-receipt flex flex-col gap-6 lg:sticky lg:top-10">
+      <section className="after-receipt flex flex-col gap-9">
         <ShareActions result={result} onShare={copyLink} shared={shared} />
-        <div>
-          <h2 className="text-4xl leading-none">Your four letters</h2>
-          <p className="mt-2 text-lg leading-tight">
-            Based on {result.total} reels ({result.liked} liked). The bracket is the likely range; narrower means
-            we&apos;re more sure.
-          </p>
-        </div>
-        <TraitChart result={result} />
+        <Analysis result={result} query={searchParams.toString()} />
         <SelfReportCheck ourCode={result.type.code} />
         <p className="text-base leading-tight">Just for fun. Not a psychological or clinical assessment.</p>
       </section>

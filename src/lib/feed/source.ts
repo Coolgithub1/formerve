@@ -1,4 +1,5 @@
 import type { AxisEstimate, Clip, PersonalityResult, Reaction } from "@/lib/types";
+import type { ReelEvidence } from "@/lib/algorithm/evidence";
 import type { StopProgress } from "@/lib/algorithm/stopping";
 
 export type NextClipResult =
@@ -24,4 +25,6 @@ export interface FeedSource {
   sendReaction(sessionId: string, reaction: Reaction): Promise<void>;
   /** null when the session doesn't exist or has no reactions. */
   getResult(sessionId: string): Promise<PersonalityResult | null>;
+  /** What each reel did to the estimate, for the analysis on the results page. */
+  getEvidence(sessionId: string): Promise<ReelEvidence[]>;
 }

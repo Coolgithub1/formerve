@@ -3,6 +3,7 @@ import { PRELOAD_COUNT } from "@/lib/config";
 import { buildUserModel, reactionWeight } from "@/lib/algorithm/userModel";
 import { pickNextClip, rankClips } from "@/lib/algorithm/recommender";
 import { estimateAxes, scorePersonality, typeConfidence } from "@/lib/algorithm/scoring";
+import { buildEvidence } from "@/lib/algorithm/evidence";
 import { stopProgress, stopReason } from "@/lib/algorithm/stopping";
 import clipsData from "../../../data/clips.json";
 import type { FeedSource, NextClipResult } from "./source";
@@ -59,5 +60,9 @@ export const localSource: FeedSource = {
     const reactions = sessions.get(sessionId);
     if (!reactions || reactions.length === 0) return null;
     return scorePersonality(buildUserModel(reactions, clipsById), reactions);
+  },
+
+  async getEvidence(sessionId) {
+    return buildEvidence(reactionsFor(sessionId), clipsById);
   },
 };

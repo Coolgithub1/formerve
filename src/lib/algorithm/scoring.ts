@@ -24,7 +24,7 @@ export function estimateAxes(model: UserModel): AxisEstimate {
 }
 
 /** Standard normal CDF, via the Abramowitz–Stegun erf approximation (error < 1.5e-7). */
-function normalCdf(z: number): number {
+export function normalCdf(z: number): number {
   const x = Math.abs(z) / Math.SQRT2;
   const t = 1 / (1 + 0.3275911 * x);
   const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));

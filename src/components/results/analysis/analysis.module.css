@@ -1,0 +1,194 @@
+/* The lab report beside the receipt: same ink and paper, but plots and tables instead of its bars. */
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem clamp(1.1rem, 4vw, 2.25rem);
+  margin-top: 1.25rem;
+}
+.tiles dt {
+  font-size: 1rem;
+  line-height: 1.1;
+}
+.tiles dd {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  line-height: 1;
+}
+
+.readout {
+  display: grid;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.readout p {
+  grid-area: 1 / 1;
+}
+.readout [data-hidden="true"] {
+  visibility: hidden;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 1.75rem;
+  margin-top: 1rem;
+}
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.chart {
+  display: flex;
+  gap: 0.5rem;
+}
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 0.8em;
+  font-size: 1.1rem;
+  line-height: 1;
+  text-align: center;
+}
+.axis [data-won="true"],
+.interval [data-won="true"] {
+  font-weight: 700;
+}
+.plot {
+  position: relative;
+  flex: 1;
+  height: 6.75rem;
+  border-bottom: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.band {
+  fill: #050505;
+  fill-opacity: 0.13;
+}
+.line,
+.middle,
+.cross {
+  fill: none;
+  stroke: var(--ink);
+  vector-effect: non-scaling-stroke;
+}
+.line {
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.middle {
+  stroke-width: 1px;
+  stroke-opacity: 0.45;
+}
+.cross {
+  stroke-width: 1px;
+}
+.dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--sheet);
+}
+.tally {
+  margin-top: 0.4rem;
+  padding-left: 1.3rem;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+/* a shared link: only where each letter ended up */
+.interval {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1rem;
+}
+.interval > div {
+  position: relative;
+  flex: 1;
+  height: 1.75rem;
+  /* the middle, where a letter flips */
+  background: linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat;
+}
+.whisker {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--ink);
+}
+
+.clues li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgb(5 5 5 / 0.25);
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+.reaction {
+  display: inline-block;
+  width: 1.1em;
+  text-align: center;
+}
+
+.types li {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.chance {
+  display: block;
+  height: 0.75rem;
+}
+.chance > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--ink);
+}
+
+.all summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 1.25rem;
+  text-decoration: underline;
+}
+.all table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.all th,
+.all td {
+  padding: 0.35rem 0.6rem 0.35rem 0;
+  border-bottom: 1px solid rgb(5 5 5 / 0.25);
+  text-align: left;
+  vertical-align: top;
+}
+.all th {
+  border-bottom: 1.5px solid var(--ink);
+}

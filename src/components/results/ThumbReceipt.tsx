@@ -115,7 +115,7 @@ export function ThumbReceipt({ result, onShare, shared }: Props) {
             onError={() => setLoaded(true)}
             alt={`${code}. ${receipt.title}. ${receipt.text}`}
           />
-          {/* the same scores are written out in the chart beside the receipt */}
+          {/* the same scores are read out by the charts beside the receipt */}
           <svg className={styles.stats} viewBox={`0 0 ${RECEIPT_WIDTH} ${RECEIPT_HEIGHT}`} aria-hidden>
             {stats.map(({ d, matrix, stroke }, i) => (
               <path

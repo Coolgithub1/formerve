@@ -21,12 +21,10 @@ interface Props {
   high: string;
   /** 0 = all the way to `low`, 100 = all the way to `high`; null = nothing known yet (an empty bar). */
   score: number | null;
-  /** The likely range, drawn as a bracket under the bar. */
-  range?: [number, number];
   delayMs?: number;
 }
 
-export function StatRow({ label, value, low, high, score, range, delayMs }: Props) {
+export function StatRow({ label, value, low, high, score, delayMs }: Props) {
   // like the receipts, the ink runs from the winning side's far end by the winning percentage
   const [from, to] = score === null ? [50, 50] : score > 50 ? [0, score] : [score, 100];
   return (
@@ -39,7 +37,6 @@ export function StatRow({ label, value, low, high, score, range, delayMs }: Prop
         <span>{low}</span>
         <div className={styles.track}>
           <ReceiptBar from={from} to={to} delayMs={delayMs} />
-          {range && <span className={styles.range} style={{ left: `${range[0]}%`, right: `${100 - range[1]}%` }} />}
         </div>
         <span>{high}</span>
       </div>
