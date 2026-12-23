@@ -352,6 +352,29 @@ body {
   opacity: 0;
 }
 
+/* On phones the reel fills the screen and is scrolled away: it follows the finger, then carries on up. */
+@media (max-width: 639px) {
+  .reel-card {
+    transform: translateY(var(--drag, 0px));
+    transition: transform 220ms ease-out;
+  }
+  .reel-card[data-held] {
+    transition: none;
+  }
+  .reel-card[data-exit="dislike"] {
+    transition: transform 260ms ease-out;
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  @keyframes reel-enter-phone {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .reel-card {
+    animation-name: reel-enter-phone;
+  }
+}
+
 /* --- Results --- */
 
 /* The results beside the receipt come in once it has printed. */

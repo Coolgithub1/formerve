@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { useFeedSession } from "@/hooks/useFeedSession";
+import { useScrollOn } from "@/hooks/useScrollOn";
 import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { usePreloadClips } from "@/hooks/usePreloadClips";
 import { ReelPlayer } from "@/components/feed/ReelPlayer";
@@ -14,7 +15,8 @@ import type { Decision } from "@/lib/types";
 
 // Layouts:
 // - Desktop (landscape): 9:16 reel in the middle, dislike left, like right, live panel beside it.
-// - Phone: reel on top, the two buttons in a row underneath, no live panel.
+// - Phone: the reel fills the screen. Scrolling up past it is a dislike; one button, like, sits on
+//   top of it. No live panel.
 // - Portrait screens from tablet size up (e.g. a gallery kiosk): bigger reel, live panel below.
 export default function FeedPage() {
   const feed = useFeedSession();
@@ -38,6 +40,7 @@ export default function FeedPage() {
   usePreloadClips(feed.upcoming);
 
   const canDecide = feed.phase === "deciding";
+  const scrollOn = useScrollOn({ enabled: canDecide, onScrollOn: () => flick("dislike") });
   const exiting = feed.phase === "submitting" ? feed.lastDecision : null;
 
   const livePanel = (className?: string) =>
@@ -54,15 +57,20 @@ export default function FeedPage() {
     );
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 p-6">
-      <div className="w-[min(45vh,420px)]">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-5 p-6 max-sm:select-none">
+      <div className="w-[min(45vh,420px)] max-sm:pointer-events-none max-sm:fixed max-sm:top-[max(0.75rem,env(safe-area-inset-top))] max-sm:right-[7.25rem] max-sm:left-3 max-sm:z-20 max-sm:w-auto max-sm:border-2 max-sm:border-ink max-sm:bg-sheet max-sm:px-2.5 max-sm:pt-2 max-sm:pb-1">
         <ProgressBar current={feed.position} progress={feed.progress} />
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-5">
-        <DecisionButton decision="dislike" enabled={canDecide} chosen={exiting === "dislike"} onDecide={flick} />
+        {/* on phones scrolling does this; the button stays for screen readers */}
+        <DecisionButton decision="dislike" className="max-sm:sr-only" enabled={canDecide} chosen={exiting === "dislike"} onDecide={flick} />
 
-        <div data-keep-clear className="relative aspect-[9/16] h-[min(78vh,750px)] overflow-hidden border-2 border-ink bg-sheet text-2xl max-sm:order-first max-sm:h-[62svh] md:portrait:h-[min(58vh,1100px)]">
+        <div
+          data-keep-clear
+          {...scrollOn}
+          className="relative aspect-[9/16] h-[min(78vh,750px)] overflow-hidden border-2 border-ink bg-sheet text-2xl max-sm:fixed max-sm:inset-0 max-sm:aspect-auto max-sm:h-auto max-sm:touch-none max-sm:border-0 max-sm:bg-ink max-sm:text-sheet md:portrait:h-[min(58vh,1100px)]"
+        >
           {feed.clip && feed.phase !== "done" && (
             <div key={feed.clip.id + feed.position} className="reel-card absolute inset-0" data-exit={exiting ?? undefined}>
               <ReelPlayer clip={feed.clip} muted={muted} watchRef={feed.watchRef} />
@@ -74,7 +82,7 @@ export default function FeedPage() {
           {feed.phase === "error" && (
             <Centered>
               <p>Something went wrong.</p>
-              <button onClick={feed.retry} className="mt-3 cursor-pointer bg-ink px-5 py-2 text-sheet">
+              <button onClick={feed.retry} className="mt-3 cursor-pointer bg-ink px-5 py-2 text-sheet max-sm:bg-sheet max-sm:text-ink">
                 Start over
               </button>
             </Centered>
@@ -84,20 +92,20 @@ export default function FeedPage() {
             type="button"
             onClick={toggleMute}
             aria-label={muted ? "Unmute" : "Mute"}
-            className="absolute right-3 bottom-3 max-sm:top-3 max-sm:bottom-auto cursor-pointer border-2 border-ink bg-sheet px-2.5 py-1 text-base leading-tight hover:bg-ink hover:text-sheet"
+            className="absolute right-3 bottom-3 max-sm:top-[max(0.75rem,env(safe-area-inset-top))] max-sm:bottom-auto max-sm:py-2 cursor-pointer border-2 border-ink bg-sheet px-2.5 py-1 text-base text-ink leading-tight hover:bg-ink hover:text-sheet"
           >
-            {muted ? "Sound off" : "Sound on"} <kbd className="ml-1">M</kbd>
+            {muted ? "Sound off" : "Sound on"} <kbd className="ml-1 max-sm:hidden">M</kbd>
           </button>
         </div>
 
-        <DecisionButton decision="like" enabled={canDecide} chosen={exiting === "like"} onDecide={flick} />
+        <DecisionButton decision="like" className="max-sm:fixed max-sm:bottom-[max(0.9rem,env(safe-area-inset-bottom))] max-sm:left-1/2 max-sm:z-20 max-sm:-translate-x-1/2" enabled={canDecide} chosen={exiting === "like"} onDecide={flick} />
 
         <div className="hidden lg:landscape:block">{livePanel()}</div>
       </div>
 
       <div className="hidden md:portrait:block">{livePanel("w-[min(90vw,40rem)]")}</div>
 
-      <p className="text-xl leading-none">
+      <p className="text-xl leading-none max-sm:hidden">
         {canDecide ? "Like it or not?" : " "}
       </p>
 

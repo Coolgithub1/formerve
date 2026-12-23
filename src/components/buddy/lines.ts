@@ -38,6 +38,16 @@ export const LINES: Record<Mood, string[]> = {
   left: ["Whoosh, to the left!", "And… flick!", "Mind the hat!", "Off ya pop!", "Ooh, snappy.", "Left it is!"],
 };
 
+/** On phones a like is a tap on the heart and a dislike is a scroll, so there's no left and right. */
+export const PHONE_LINES: Partial<Record<Mood, string[]>> = {
+  allRight: ["Tap, tap, tap! Ya knockin'?", "That button's gettin' sore!", "Easy! It's ticklish!"],
+  allLeft: ["Scroll, scroll, scroll!", "That's one busy thumb!", "Up, up and away!"],
+  zigzag: ["Tap, scroll, tap… ya dancin'?", "Ooh, a little drum solo!"],
+  turned: ["Plot twist!", "Ooh, change of plans!"],
+  right: ["Boop!", "Bullseye! Got the heart.", "Lovely poke.", "Ooh, that tickles!", "Nice and gentle.", "Pop!"],
+  left: ["Wheee, up it goes!", "Whoosh!", "Mind the hat!", "Off ya pop!", "And… flick!", "Smooth scroll."],
+};
+
 const FAST_MS = 1500;
 const BLINK_MS = 900;
 const SLOW_MS = 14000;
@@ -75,13 +85,14 @@ export function commentator(random: () => number = Math.random) {
   const said = new Set<string>();
   let lastMood: Mood | null = null;
   let lastLine = "";
-  return (scrolls: Scroll[]): string => {
+  return (scrolls: Scroll[], phone = false): string => {
     const moods = moodsOf(scrolls);
     const mood = moods.find((m) => m !== lastMood) ?? moods[0];
-    let fresh = LINES[mood].filter((l) => !said.has(l));
+    const lines = (phone && PHONE_LINES[mood]) || LINES[mood];
+    let fresh = lines.filter((l) => !said.has(l));
     if (!fresh.length) {
-      LINES[mood].forEach((l) => said.delete(l));
-      fresh = LINES[mood].filter((l) => l !== lastLine);
+      lines.forEach((l) => said.delete(l));
+      fresh = lines.filter((l) => l !== lastLine);
     }
     const line = fresh[Math.floor(random() * fresh.length)];
     said.add(line);

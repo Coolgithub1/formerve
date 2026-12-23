@@ -31,6 +31,13 @@ export function floorSpots({ view, body }: Sizes): Spot[] {
   return [0, 0.2, 0.8, 1].map((f) => ({ x: from + (to - from) * f, y: view.height }));
 }
 
+/** On phones, in front of the reel: up and down both sides, never so low that he or his bubble covers the like button. */
+export function phoneSpots({ view, body, tail }: Sizes, buttonTop: number): Spot[] {
+  const lowest = buttonTop + tail.up - 10;
+  const side = body.width / 2 + 10;
+  return [view.height * 0.46, view.height * 0.66, lowest].flatMap((y) => [side, view.width - side].map((x) => ({ x, y: Math.min(y, lowest) })));
+}
+
 export function choosePerch(spots: Spot[], obstacles: Obstacle[], sizes: Sizes, last: Spot | null, random: () => number = Math.random): Perch {
   const { view, body, bubble, tail } = sizes;
   const screen: Rect = { left: 0, top: 0, right: view.width, bottom: view.height };

@@ -2,17 +2,19 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sound } from "@/lib/sound";
+import { PHONE } from "@/hooks/useScrollOn";
 import { SpeechBubble } from "@/components/tower/SpeechBubble";
 import { typeOut, type TypedText } from "@/components/tower/typing";
 import { Watcher } from "./Watcher";
 import { commentator, type Scroll } from "./lines";
-import { choosePerch, floorSpots, type Obstacle, type Perch, type Sizes, type Spot } from "./perches";
+import { choosePerch, floorSpots, phoneSpots, type Obstacle, type Perch, type Sizes, type Spot } from "./perches";
 import art from "./art.json";
 import styles from "./buddy.module.css";
 
 // The watcher from the tower, pocket-sized, keeping you company while you scroll. Every like or
 // dislike sends him hopping somewhere new, mustache twirling, babbling a comment on how you did it.
-// He is only decoration: clicks go through him, and he keeps off the reel where there's room.
+// He is only decoration: clicks go through him, and he keeps off the reel where there's room. On
+// phones the reel is the whole screen, so he's bigger and leaps about right in front of it.
 
 const HOP = 0.62; // seconds
 const WEE = [0.14, 0.21, 0.28, 0.35]; // the little "wheee" on the way up
@@ -30,6 +32,8 @@ type Act = {
   perch: Perch;
   /** A somersault instead of a lean. */
   flip: boolean;
+  /** How high he goes, in his own heights. */
+  leap: number;
   text: TypedText;
   voiced: number;
   wees: number;
@@ -39,9 +43,10 @@ type Bubble = { key: number; text: TypedText; perch: Perch; leaving: boolean };
 
 function measure(): Sizes {
   const view = { width: window.innerWidth, height: window.innerHeight };
-  const height = Math.round(Math.min(240, Math.max(92, Math.min(view.height * 0.19, view.width * 0.24))));
+  const phone = window.matchMedia(PHONE).matches;
+  const height = Math.round(phone ? Math.min(150, view.height * 0.2, view.width * 0.38) : Math.min(240, Math.max(92, Math.min(view.height * 0.19, view.width * 0.24))));
   const width = height * art.aspect;
-  const bubbleWidth = Math.round(Math.min(310, Math.max(172, height * 1.45)));
+  const bubbleWidth = Math.round(phone ? Math.min(180, view.width * 0.45) : Math.min(310, Math.max(172, height * 1.45)));
   return {
     view,
     body: { width, height },
@@ -53,9 +58,10 @@ function measure(): Sizes {
 /** What's on the page: things to stand on and things to keep clear of. */
 function survey(sizes: Sizes): { spots: Spot[]; obstacles: Obstacle[] } {
   const shown = (selector: string) =>
-    [...document.querySelectorAll<HTMLElement>(selector)].map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width > 0);
+    [...document.querySelectorAll<HTMLElement>(selector)].map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.width > 2);
   const perches = shown("[data-perch]");
-  const spots = floorSpots(sizes);
+  const phone = window.matchMedia(PHONE).matches;
+  const spots = phone ? phoneSpots(sizes, Math.min(sizes.view.height, ...perches.map(({ r }) => r.top))) : floorSpots(sizes);
   for (const { el, r } of perches)
     if (el.dataset.perch === "panel") spots.push({ x: r.left + r.width * 0.25, y: r.top + 4 }, { x: r.left + r.width * 0.75, y: r.top + 4 });
     else spots.push({ x: r.left + r.width / 2, y: r.top + 3 });
@@ -135,7 +141,7 @@ export function ScrollBuddy({
       const air = clamp01((t / HOP - 0.13) / 0.87);
       const e = air * 0.75 + easeInOut(air) * 0.25;
       const far = Math.hypot(perch.x - from.x, perch.y - from.y);
-      const arc = (height * 0.75 + far * 0.13) * 4 * air * (1 - air);
+      const arc = (height * act.leap + far * 0.13) * 4 * air * (1 - air);
       const side = Math.sign(perch.x - from.x) || 1;
       const turn = act.flip ? side * 360 * easeInOut(air) : side * 16 * Math.sin(Math.PI * 2 * air);
       const stretch = hump(air, 0, 1);
@@ -195,7 +201,7 @@ export function ScrollBuddy({
         actRef.current = null;
         return;
       }
-      actRef.current = { start: performance.now(), from: start, perch, flip: hopsRef.current % 4 === 0, text, voiced: 0, wees: 0, shown: false };
+      actRef.current = { start: performance.now(), from: start, perch, flip: hopsRef.current % 4 === 0, leap: window.matchMedia(PHONE).matches ? 1.9 : 0.75, text, voiced: 0, wees: 0, shown: false };
       frameRef.current = requestAnimationFrame(tick);
     },
     [pose, tick],
@@ -212,7 +218,7 @@ export function ScrollBuddy({
   // and is off again at every scroll
   const heardRef = useRef(0);
   useEffect(() => {
-    if (scrolls.length > heardRef.current) hop((sayRef.current ??= commentator())(scrolls));
+    if (scrolls.length > heardRef.current) hop((sayRef.current ??= commentator())(scrolls, window.matchMedia(PHONE).matches));
     heardRef.current = scrolls.length;
   }, [scrolls, hop]);
 

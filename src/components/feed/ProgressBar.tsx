@@ -14,8 +14,8 @@ export function ProgressBar({ current, progress }: Props) {
   return (
     <div className="w-full">
       <ReceiptBar from={0} to={progress.fraction * 100} />
-      <p className="mt-2 text-center text-lg leading-none" title={`A letter counts once it's ${Math.round(CONFIDENCE_TARGET * 100)}% sure`}>
-        Reel {current + 1} · {progress.settled} of 4 letters sure
+      <p className="mt-2 text-center text-lg leading-none max-sm:text-base max-sm:leading-none max-sm:whitespace-nowrap" title={`A letter counts once it's ${Math.round(CONFIDENCE_TARGET * 100)}% sure`}>
+        Reel {current + 1} · {progress.settled} of 4 <span className="max-[359px]:hidden">letters</span> sure
       </p>
     </div>
   );

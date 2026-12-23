@@ -8,6 +8,7 @@ interface Props {
   /** Briefly highlights the button after it was chosen (by click or key). */
   chosen: boolean;
   onDecide: (decision: Decision) => void;
+  className?: string;
 }
 
 const VARIANTS: Record<Decision, { label: string; key: string; icon: string }> = {
@@ -17,10 +18,10 @@ const VARIANTS: Record<Decision, { label: string; key: string; icon: string }> =
 
 // Sits beside the reel (dislike on the left, like on the right, matching the arrow keys).
 // The chosen one is inked in while the next reel loads.
-export function DecisionButton({ decision, enabled, chosen, onDecide }: Props) {
+export function DecisionButton({ decision, enabled, chosen, onDecide, className = "" }: Props) {
   const v = VARIANTS[decision];
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className={`flex flex-col items-center gap-2 ${className}`}>
       <button
         type="button"
         aria-label={v.label}
@@ -32,9 +33,13 @@ export function DecisionButton({ decision, enabled, chosen, onDecide }: Props) {
       >
         {v.icon}
       </button>
-      <span className="text-lg leading-none">
+      <span className="text-lg leading-none max-sm:hidden">
         {v.label} <kbd className="ml-1 border border-ink px-1.5 text-base">{v.key}</kbd>
       </span>
+      {/* phones have no dislike button to explain itself */}
+      {decision === "like" && (
+        <span className="border border-ink bg-sheet px-2 pt-0.5 text-base leading-tight whitespace-nowrap sm:hidden">Not for you? Scroll up</span>
+      )}
     </div>
   );
 }

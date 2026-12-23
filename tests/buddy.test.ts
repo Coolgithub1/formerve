@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { commentator, LINES, moodsOf, type Scroll } from "@/components/buddy/lines";
-import { choosePerch, floorSpots, type Sizes } from "@/components/buddy/perches";
+import { commentator, LINES, moodsOf, PHONE_LINES, type Scroll } from "@/components/buddy/lines";
+import { choosePerch, floorSpots, phoneSpots, type Sizes } from "@/components/buddy/perches";
+import { isScrollOn } from "@/hooks/useScrollOn";
 import { fitText } from "@/components/tower/fitText";
 
 const scroll = (side: "L" | "R", reactionMs = 4000, watchFraction = 0.4): Scroll => ({
@@ -37,7 +38,27 @@ describe("the watcher's comments", () => {
   });
 
   it("keeps every line readable in his bubble", () => {
-    for (const line of Object.values(LINES).flat()) expect(fitText(line, 20).fontSize, line).toBeGreaterThan(8);
+    for (const line of [...Object.values(LINES), ...Object.values(PHONE_LINES)].flat()) expect(fitText(line, 20).fontSize, line).toBeGreaterThan(8);
+  });
+});
+
+describe("on a phone", () => {
+  it("never talks about left and right", () => {
+    const say = commentator(() => 0);
+    const scrolls: Scroll[] = [];
+    const sides = "RRRRRLLLLLRLRLRLRRLLRRRRLLLLRLRLRR";
+    for (const s of sides) {
+      scrolls.push(scroll(s as "L" | "R"));
+      expect(say(scrolls, true)).not.toMatch(/\b(left|right|zig|direction)\b/i);
+    }
+  });
+
+  it("tells scrolling on from a tap, a wobble or a pull down", () => {
+    expect(isScrollOn(200, 600, 800)).toBe(true); // slow but far
+    expect(isScrollOn(60, 90, 800)).toBe(true); // a short flick
+    expect(isScrollOn(60, 800, 800)).toBe(false);
+    expect(isScrollOn(8, 5, 800)).toBe(false);
+    expect(isScrollOn(-300, 200, 800)).toBe(false);
   });
 });
 
@@ -64,6 +85,24 @@ describe("where he lands", () => {
       last = p;
     }
     expect(seen.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("leaps in front of a phone's reel without covering the like button or its hint", () => {
+    for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
+      const body = Math.min(150, h * 0.2, w * 0.38);
+      const bubble = Math.min(180, w * 0.45);
+      const s: Sizes = { view: { width: w, height: h }, body: { width: body * 0.49, height: body }, bubble: { width: bubble, height: bubble * 0.75 }, tail: { up: body * 0.7, out: body * 0.13 } };
+      const heart = { left: w / 2 - 40, right: w / 2 + 40, top: h - 126, bottom: h - 46, weight: 8 };
+      let last = null;
+      for (let i = 0; i < 40; i++) {
+        const p = choosePerch([...phoneSpots(s, heart.top), { x: w / 2, y: heart.top + 3 }], [heart], s, last);
+        expect(p.bubble.bottom).toBeLessThanOrEqual(heart.top + 3);
+        expect(p.bubble.top).toBeGreaterThanOrEqual(0);
+        if (p.y > heart.top + 3) expect(Math.abs(p.x - w / 2)).toBeGreaterThan(40 + s.body.width / 2);
+        if (last) expect(p).not.toMatchObject({ x: last.x, y: last.y });
+        last = p;
+      }
+    }
   });
 
   it("still finds somewhere on a phone", () => {
