@@ -37,7 +37,7 @@ export function LiveTypePanel({ live, position, onHide, className }: Props) {
   const started = Boolean(live?.previous);
 
   return (
-    <aside className={className ?? "w-72"} data-perch="panel">
+    <aside className={className ?? "w-72"} data-keep-clear="panel">
       <Strip>
         <p className="text-center text-xl leading-[1.05]">
           Your profile is

@@ -11,3 +11,6 @@ studyflow-case-study/
 # Auto-tagger working files
 downloads/
 .autotag-cache/
+
+# Raw voice takes (the finished clips are in public/voice)
+tools/voice/takes/

@@ -1,5 +1,6 @@
 /**
- * ScrollMi sound: every sound is synthesized live with the Web Audio API (no audio files).
+ * ScrollMi sound: every sound is synthesized live with the Web Audio API, except the thumbs' voices,
+ * which are recordings (public/voice, made with `npm run voice`). Lines nobody has recorded get blips.
  *
  *   import { sound } from "@/lib/sound";
  *
@@ -35,7 +36,9 @@
  *                             sounds the same every time, plus a small random jitter.
  *                             opts: { pitch?: number   multiplies the pitch (default 1),
  *                                     question?: boolean  bends it upward (last few letters of a question),
- *                                     whisper?: boolean   breathy, quieter, filtered-noise version }.
+ *                                     whisper?: boolean   breathy, quieter, filtered-noise version,
+ *                                     squeaky?: boolean   the lady instead: a high, clean squeaky-toy
+ *                                                         chirp (types well at ~26/s, i.e. 38 ms) }.
  *                             Pre-rendered per letter sound on first use: one buffer source + one gain
  *                             per call.
  *   sound.sting()             brassy "ta-daaa" (short stab, held major chord) + cymbal crash (~2 s).
@@ -44,6 +47,16 @@
  *   sound.psst()              whispered "psst" (~0.6 s).
  *   sound.lampFlicker()       sputtering electrical buzz + crackle (~0.6 s).
  *   sound.click()             soft mechanical click for UI hotspots.
+ *   sound.bonk()              handbag to the head: leathery thump, hollow "bonk", tiny squeak (~0.4 s).
+ *   sound.boing()             cartoon spring: leaps up, then wobbles back down (~0.7 s).
+ *   sound.squeak()            one surprised squeaky-toy "eep!" (~0.18 s).
+ *
+ * Voices
+ *   sound.loadVoices(lines)   fetches the recordings of these lines (the ones that exist). Safe before
+ *                             unlock(); they're decoded once there's a context.
+ *   sound.voiceLength(line)   seconds its recording lasts, or undefined if there's none ready.
+ *   sound.speak(line)         plays it, cutting off whatever was being said.
+ *   sound.hush()              stops talking.
  *
  * All methods are pre-bound (safe to pass as callbacks: onClick={sound.click}) and SSR-safe (nothing
  * touches `window` at import time). In development the engine is also exposed as
@@ -52,6 +65,8 @@
 
 import { type Ambience, nightAmbience, towerAmbience } from "./ambience";
 import { createMaster, fadeParam, gain } from "./core";
+import { assetUrl } from "@/lib/assetUrl";
+import VOICES from "../../../public/voice/voices.json";
 import * as fx from "./effects";
 import { type BlipOptions, blip as blipFx, isVoiced } from "./voice";
 
@@ -80,6 +95,9 @@ class SoundEngine {
   private amb: { kind: "night" | "tower"; a: Ambience } | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private suspendTimer: ReturnType<typeof setTimeout> | null = null;
+  private voiceFiles = new Map<string, ArrayBuffer>(); // fetched, waiting for a context to decode them
+  private voices = new Map<string, AudioBuffer | null>(); // by line; null until it's ready
+  private speaking: { source: AudioBufferSourceNode; level: GainNode } | null = null;
   private _muted: boolean | null = null;
   private listeners = new Set<() => void>();
 
@@ -127,6 +145,7 @@ class SoundEngine {
       });
       if (process.env.NODE_ENV !== "production")
         (window as unknown as { __scrollmiSound?: SoundEngine }).__scrollmiSound = this;
+      this.decodeVoices();
     }
     if (this.muted) {
       if (this.ctx.state === "running") void this.ctx.suspend().catch(() => {});
@@ -147,6 +166,7 @@ class SoundEngine {
     if (ctx && this.volume) {
       if (this.suspendTimer) clearTimeout(this.suspendTimer);
       if (m) {
+        this.hush(); // or it would pick up mid-word when the sound comes back
         fadeParam(this.volume.gain, ctx.currentTime, 0, 0.15);
         // then stop the clock entirely, so nothing burns CPU while muted
         this.suspendTimer = setTimeout(() => {
@@ -210,6 +230,59 @@ class SoundEngine {
     }
   }
 
+  // ---------- voices ----------
+
+  loadVoices = (lines: string[]): void => {
+    for (const line of lines) {
+      const file = (VOICES as Record<string, string>)[line];
+      if (!file || this.voices.has(line)) continue;
+      this.voices.set(line, null);
+      fetch(assetUrl(`/voice/${file}`))
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
+        .then((data) => {
+          this.voiceFiles.set(line, data);
+          this.decodeVoices();
+        })
+        .catch(() => this.voices.delete(line)); // it gets blips instead
+    }
+  };
+
+  private decodeVoices() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    for (const [line, data] of this.voiceFiles) {
+      this.voiceFiles.delete(line);
+      ctx.decodeAudioData(data).then(
+        (buffer) => this.voices.set(line, buffer),
+        () => this.voices.delete(line),
+      );
+    }
+  }
+
+  voiceLength = (line: string): number | undefined => this.voices.get(line)?.duration;
+
+  speak = (line: string): void => {
+    this.hush();
+    const buffer = this.voices.get(line);
+    if (!buffer) return;
+    this.play((ctx, out, t) => {
+      const source = ctx.createBufferSource();
+      const level = ctx.createGain();
+      source.buffer = buffer;
+      source.connect(level).connect(out);
+      source.start(t);
+      this.speaking = { source, level };
+    });
+  };
+
+  hush = (): void => {
+    if (!this.ctx || !this.speaking) return;
+    const { source, level } = this.speaking;
+    this.speaking = null;
+    fadeParam(level.gain, this.ctx.currentTime, 0, 0.06);
+    source.stop(this.ctx.currentTime + 0.08);
+  };
+
   doorCreak = (): void => this.play(fx.doorCreak);
   stoolCreak = (): void => this.play(fx.stoolCreak);
   whoosh = (durS = 1.5): void => this.play((c, o, t) => fx.whoosh(c, o, t, durS));
@@ -223,6 +296,9 @@ class SoundEngine {
   psst = (): void => this.play(fx.psst);
   lampFlicker = (): void => this.play(fx.lampFlicker);
   click = (): void => this.play(fx.click);
+  bonk = (): void => this.play(fx.bonk);
+  boing = (): void => this.play(fx.boing);
+  squeak = (): void => this.play(fx.squeak);
 }
 
 export const sound = new SoundEngine();

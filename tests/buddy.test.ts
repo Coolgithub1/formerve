@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { commentator, LINES, moodsOf, PHONE_LINES, type Scroll } from "@/components/buddy/lines";
-import { choosePerch, floorSpots, phoneSpots, type Sizes } from "@/components/buddy/perches";
+import { seatAt, type Sizes } from "@/components/buddy/seats";
 import { isScrollOn } from "@/hooks/useScrollOn";
 import { fitText } from "@/components/tower/fitText";
 
@@ -12,7 +12,7 @@ const scroll = (side: "L" | "R", reactionMs = 4000, watchFraction = 0.4): Scroll
 });
 const run = (sides: string, ms?: number) => [...sides].map((s) => scroll(s as "L" | "R", ms));
 
-describe("the watcher's comments", () => {
+describe("the thumbs' comments", () => {
   it("notices how you scroll", () => {
     expect(moodsOf(run("R"))).toEqual(["first", "right"]);
     expect(moodsOf(run("LRL", 700))[0]).toBe("speeding");
@@ -30,15 +30,30 @@ describe("the watcher's comments", () => {
     const said: string[] = [];
     for (let i = 0; i < 40; i++) {
       scrolls.push(scroll("R", 500));
-      said.push(say(scrolls));
+      said.push(say(scrolls).line);
     }
     expect(said.every(Boolean)).toBe(true);
     expect(said.some((l, i) => i > 0 && l === said[i - 1])).toBe(false);
     expect(new Set(said.slice(0, 8)).size).toBe(8);
   });
 
-  it("keeps every line readable in his bubble", () => {
-    for (const line of [...Object.values(LINES), ...Object.values(PHONE_LINES)].flat()) expect(fitText(line, 20).fontSize, line).toBeGreaterThan(8);
+  it("comes from whoever's button it was", () => {
+    const say = commentator(() => 0);
+    const scrolls: Scroll[] = [];
+    for (const s of "RLLLLLRRLRLRLRRRRR") {
+      scrolls.push(scroll(s as "L" | "R"));
+      expect(say(scrolls).who).toBe(s === "R" ? "good" : "bad");
+    }
+  });
+
+  it("has something to say for every mood", () => {
+    const both = ["first", "tenth", "speeding", "blink", "loops", "slow", "zigzag", "turned", "whole"] as const;
+    for (const mood of [...both, "right", "allRight"] as const) expect(LINES.good[mood]?.length, mood).toBeGreaterThan(1);
+    for (const mood of [...both, "left", "allLeft"] as const) expect(LINES.bad[mood]?.length, mood).toBeGreaterThan(1);
+  });
+
+  it("keeps every line readable in their bubbles", () => {
+    for (const line of [LINES.good, LINES.bad, PHONE_LINES.good, PHONE_LINES.bad].flatMap((set) => Object.values(set).flat())) expect(fitText(line, 20).fontSize, line).toBeGreaterThan(8);
   });
 });
 
@@ -49,7 +64,7 @@ describe("on a phone", () => {
     const sides = "RRRRRLLLLLRLRLRLRRLLRRRRLLLLRLRLRR";
     for (const s of sides) {
       scrolls.push(scroll(s as "L" | "R"));
-      expect(say(scrolls, true)).not.toMatch(/\b(left|right|zig|direction)\b/i);
+      expect(say(scrolls, true).line).not.toMatch(/\b(left|right|zig|direction)\b/i);
     }
   });
 
@@ -62,53 +77,31 @@ describe("on a phone", () => {
   });
 });
 
-describe("where he lands", () => {
-  const sizes = (width: number, height: number, h: number): Sizes => ({
+describe("their speech bubbles", () => {
+  const sizes = (width: number, height: number, h: number, bubble = h * 1.45): Sizes => ({
     view: { width, height },
     body: { width: h / 2, height: h },
-    bubble: { width: h * 1.45, height: h * 1.09 },
-    tail: { up: h * 0.71, out: h * 0.13 },
+    bubble: { width: bubble, height: bubble * 0.75 },
+    tail: { up: h * 0.68, out: h * 0.13 },
   });
 
-  it("keeps off the reel on a wide screen, always moves, and stays on screen", () => {
+  it("keep off the reel on a wide screen", () => {
     const s = sizes(1440, 900, 170);
     const reel = { left: 420, right: 815, top: 90, bottom: 790, weight: 1 };
-    let last = null;
-    const seen = new Set<number>();
-    for (let i = 0; i < 60; i++) {
-      const p = choosePerch(floorSpots(s), [reel], s, last);
-      expect(p.bubble.left >= reel.right || p.bubble.right <= reel.left).toBe(true);
-      expect(p.bubble.left).toBeGreaterThanOrEqual(0);
-      expect(p.bubble.right).toBeLessThanOrEqual(1440);
-      if (last) expect(Math.hypot(last.x - p.x, last.y - p.y)).toBeGreaterThan(50);
-      seen.add(p.x);
-      last = p;
-    }
-    expect(seen.size).toBeGreaterThanOrEqual(3);
+    const panel = { left: 990, right: 1278, top: 200, bottom: 700, weight: 0.5 };
+    expect(seatAt({ x: 332, y: 420 }, [reel, panel], s).bubble.right).toBeLessThanOrEqual(reel.left);
+    expect(seatAt({ x: 903, y: 420 }, [reel, panel], s).bubble.left).toBeGreaterThanOrEqual(reel.right);
   });
 
-  it("leaps in front of a phone's reel without covering the like button or its hint", () => {
+  it("stay on a phone's screen", () => {
     for (const [w, h] of [[320, 568], [360, 640], [390, 844], [430, 932]]) {
-      const body = Math.min(150, h * 0.2, w * 0.38);
-      const bubble = Math.min(180, w * 0.45);
-      const s: Sizes = { view: { width: w, height: h }, body: { width: body * 0.49, height: body }, bubble: { width: bubble, height: bubble * 0.75 }, tail: { up: body * 0.7, out: body * 0.13 } };
-      const heart = { left: w / 2 - 40, right: w / 2 + 40, top: h - 126, bottom: h - 46, weight: 8 };
-      let last = null;
-      for (let i = 0; i < 40; i++) {
-        const p = choosePerch([...phoneSpots(s, heart.top), { x: w / 2, y: heart.top + 3 }], [heart], s, last);
-        expect(p.bubble.bottom).toBeLessThanOrEqual(heart.top + 3);
-        expect(p.bubble.top).toBeGreaterThanOrEqual(0);
-        if (p.y > heart.top + 3) expect(Math.abs(p.x - w / 2)).toBeGreaterThan(40 + s.body.width / 2);
-        if (last) expect(p).not.toMatchObject({ x: last.x, y: last.y });
-        last = p;
+      const s = sizes(w, h, Math.min(124, h * 0.17), Math.min(180, w * 0.45));
+      for (const x of [63, w / 2]) {
+        const { bubble } = seatAt({ x, y: h - 60 }, [], s);
+        expect(bubble.left).toBeGreaterThanOrEqual(0);
+        expect(bubble.right).toBeLessThanOrEqual(w);
+        expect(bubble.top).toBeGreaterThanOrEqual(0);
       }
     }
-  });
-
-  it("still finds somewhere on a phone", () => {
-    const s = sizes(375, 812, 92);
-    const p = choosePerch(floorSpots(s), [{ left: 46, right: 329, top: 60, bottom: 563, weight: 1 }], s, null);
-    expect(p.bubble.left).toBeGreaterThanOrEqual(0);
-    expect(p.bubble.right).toBeLessThanOrEqual(375);
   });
 });

@@ -196,6 +196,148 @@ export function psst(ctx: AC, out: AudioNode, t: number): number {
   return 0.6;
 }
 
+// ---------- cartoon ----------
+
+/**
+ * A squeezed rubber toy: a pitch that shoots up from `from` to `to` Hz, flutters there and droops as
+ * the air runs out. Mostly triangle (soft), with a little filtered square for the reedy edge.
+ */
+function toySqueak(
+  ctx: AC,
+  out: AudioNode,
+  t: number,
+  { from, to, dur, level }: { from: number; to: number; dur: number; level: number },
+) {
+  const end = t + dur;
+  const n = 48;
+  const pitch = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const rise = 1 - Math.exp(-u / 0.13);
+    const droop = 1 - 0.16 * Math.max(0, (u - 0.7) / 0.3) ** 2;
+    pitch[i] = (from + (to - from) * rise) * droop * (1 + 0.025 * Math.sin(Math.PI * 2 * 34 * u * dur));
+  }
+  const g = gain(ctx, 0);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(level, t + 0.008);
+  g.gain.linearRampToValueAtTime(level * 0.8, t + dur * 0.65);
+  g.gain.linearRampToValueAtTime(0, end);
+  g.connect(out);
+  for (const [type, lvl] of [
+    ["triangle", 1],
+    ["square", 0.16],
+  ] as const) {
+    const o = osc(ctx, type, from);
+    o.frequency.setValueCurveAtTime(pitch, t, dur);
+    chain(o, filter(ctx, "lowpass", 2600), gain(ctx, lvl), g);
+    o.start(t);
+    o.stop(end + 0.02);
+  }
+
+  // the puff of air through the squeaker
+  const air = noiseSource(ctx, "white");
+  const ag = gain(ctx, 0);
+  hit(ag.gain, t, level * 0.12, 0.004, 0.05);
+  chain(air, filter(ctx, "bandpass", 6000, 1), ag, out);
+  startNoise(air, t, end);
+}
+
+/** One startled "eep!". */
+export function squeak(ctx: AC, out: AudioNode, t: number): number {
+  const k = rand(0.95, 1.06);
+  toySqueak(ctx, out, t, { from: 720 * k, to: 1320 * k, dur: 0.18, level: 0.2 });
+  return 0.2;
+}
+
+/** A handbag to the head: a soft leathery thump, a hollow comic "bonk", then a tiny squeak. */
+export function bonk(ctx: AC, out: AudioNode, t: number): number {
+  const k = rand(0.95, 1.05);
+
+  // the weight of the bag
+  const o = osc(ctx, "sine", 170);
+  o.frequency.setValueAtTime(170, t);
+  o.frequency.exponentialRampToValueAtTime(65, t + 0.12);
+  const og = gain(ctx, 0);
+  hit(og.gain, t, 0.42, 0.004, 0.16);
+  o.connect(og).connect(out);
+  o.start(t);
+  o.stop(t + 0.32);
+
+  // the slap of leather: dull noise, no crack on top
+  const n = noiseSource(ctx, "pink");
+  const ng = gain(ctx, 0);
+  hit(ng.gain, t, 0.7, 0.003, 0.07);
+  chain(n, filter(ctx, "bandpass", 750, 0.8), filter(ctx, "lowpass", 2200), ng, out);
+  startNoise(n, t, t + 0.18);
+
+  // the empty head: a coconut-ish knock, dropping into its note
+  const b = t + 0.008;
+  for (const [mul, lvl, decay] of [
+    [1, 0.46, 0.2],
+    [2.42, 0.14, 0.09],
+    [4.1, 0.05, 0.04],
+  ]) {
+    const f = 390 * k * mul;
+    const p = osc(ctx, "sine", f);
+    p.frequency.setValueAtTime(f * 1.35, b);
+    p.frequency.exponentialRampToValueAtTime(f, b + 0.03);
+    const pg = gain(ctx, 0);
+    hit(pg.gain, b, lvl, 0.002, decay);
+    p.connect(pg).connect(out);
+    p.start(b);
+    p.stop(b + decay * 1.7);
+  }
+
+  toySqueak(ctx, out, t + 0.24, { from: 800 * k, to: 1250 * k, dur: 0.13, level: 0.11 });
+  return 0.4;
+}
+
+/** A cartoon spring: a jaw-harp twang that leaps up, then wobbles its way back down. */
+export function boing(ctx: AC, out: AudioNode, t: number): number {
+  const dur = 0.7;
+  const k = rand(0.96, 1.05);
+  const n = 200;
+  const pitch = new Float32Array(n);
+  const mouth = new Float32Array(n);
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const s = (dur * i) / (n - 1);
+    const up = Math.min(1, s / 0.13);
+    const fall = Math.max(0, s - 0.13) / (dur - 0.13);
+    // the wobble starts once the spring is stretched, and slows and shrinks as it settles
+    ph += (dur / (n - 1)) * (15 - 6 * fall);
+    const wobble = fall > 0 ? Math.sin(Math.PI * 2 * ph) * (1 - 0.6 * fall) : 0;
+    const sprung = 105 * (250 / 105) ** (0.5 - 0.5 * Math.cos(Math.PI * up));
+    pitch[i] = k * sprung * (130 / 250) ** fall * (1 + 0.16 * wobble);
+    // the "oi-oi-oi": the mouth opens and closes with the wobble
+    mouth[i] = (480 + 1000 * up) * (1 - 0.45 * fall) * 2 ** (0.55 * wobble);
+  }
+  const g = gain(ctx, 0);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.6, t + 0.006);
+  g.gain.linearRampToValueAtTime(0.5, t + 0.16);
+  g.gain.setTargetAtTime(0.1, t + 0.16, 0.2);
+  g.gain.setValueAtTime(0.1 + 0.4 * Math.exp(-0.42 / 0.2), t + 0.58);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  g.connect(filter(ctx, "lowpass", 3800)).connect(out);
+
+  const reed = osc(ctx, "sawtooth", 105);
+  reed.frequency.setValueCurveAtTime(pitch, t, dur);
+  const bp = filter(ctx, "bandpass", 480, 5);
+  bp.frequency.setValueCurveAtTime(mouth, t, dur);
+  reed.connect(bp).connect(gain(ctx, 2)).connect(g);
+  // the round body of the spring, so it still has a clear note under the twang
+  const body = osc(ctx, "triangle", 210);
+  const octave = pitch.map((f) => f * 2);
+  body.frequency.setValueCurveAtTime(octave, t, dur);
+  body.connect(gain(ctx, 0.45)).connect(g);
+  for (const o of [reed, body]) {
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  return dur + 0.02;
+}
+
 // ---------- voice ----------
 
 /** Rough [F1, F2] formants of a handful of vowels (a, e, i, o, u, æ, ə). */

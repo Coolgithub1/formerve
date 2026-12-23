@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thumb voice booth</title>
+<style>
+  @font-face { font-family: Receipt; src: url(/font-400.woff); font-weight: 400; }
+  @font-face { font-family: Receipt; src: url(/font-700.woff); font-weight: 700; }
+  :root { --ink: #050505; --paper: #fbfbf9; }
+  .stage.live, button.main, button:hover:enabled, .parts [aria-pressed=true] { --ink: #fbfbf9; --paper: #050505; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #f6f6f4 url(/paper.webp) 0 0 / 260px; color: #050505; font: 1.25rem/1.25 Receipt, "Courier New", monospace; text-transform: uppercase; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .bar { flex: 1; min-width: 12rem; height: .7rem; border: 2px solid #050505; background: #fbfbf9; }
+  .bar i { display: block; height: 100%; background: #050505; width: 0; }
+  .parts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1.25rem; }
+  .parts button { padding: .4rem .9rem; }
+  .tag { flex: none; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
+  .tag.bad { background: var(--ink); color: var(--paper); }
+  #who { font-size: 1.9rem; line-height: 1; padding: .35rem .8rem; font-weight: 700; margin-bottom: 1rem; }
+  #before { font-size: 1.35rem; margin: .75rem 0 0; text-wrap: balance; }
+  #before span { text-transform: none; }
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 25rem; margin: 1.25rem 0; padding: 1.5rem; border: 3px solid #050505; background: #fbfbf9; }
+  .stage.live { background: #050505; color: #fbfbf9; }
+  .half { display: flex; align-items: center; justify-content: center; gap: .9rem; margin: .5rem 0; }
+  .half .tag { font-size: 1.1rem; flex: none; padding: .1em .5em; text-transform: uppercase; }
+  #cue { font-size: 5.5rem; line-height: 1; height: 5.5rem; font-weight: 700; }
+  #cue.word { font-size: 2.5rem; line-height: 5.5rem; }
+  #line { margin: 1rem 0 .75rem; font-size: clamp(2rem, 5.2vw, 3.4rem); line-height: 1.12; text-transform: none; text-wrap: balance; }
+  #note { font-size: 1.35rem; }
+  .meter { width: min(24rem, 90%); height: .8rem; margin-top: 1.5rem; border: 2px solid currentColor; }
+  .meter i { display: block; height: 100%; width: 0; background: currentColor; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; min-height: 3.4rem; }
+  button, select { font: inherit; text-transform: inherit; color: #050505; background: #fbfbf9; border: 2px solid #050505; padding: .6rem 1.1rem; cursor: pointer; }
+  button.main, button:hover:enabled, .parts [aria-pressed=true] { background: #050505; color: #fbfbf9; }
+  button:disabled { cursor: default; }
+  .parts button:disabled:not([aria-pressed=true]) { opacity: .4; }
+  button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #050505; outline-offset: 3px; }
+  kbd { font: inherit; font-size: .8em; border: 1px solid currentColor; padding: 0 .35em; margin-left: .4em; }
+  #message { min-height: 1.6rem; text-align: center; margin: .9rem 0; }
+  label { display: inline-flex; gap: .5rem; align-items: center; cursor: pointer; }
+  input[type=checkbox] { width: 1.2rem; height: 1.2rem; accent-color: #050505; }
+  .options { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: center; font-size: 1.1rem; margin-bottom: 1.5rem; }
+  .options select { padding: .2rem .5rem; max-width: 18rem; }
+  h2 { margin: 1.5rem 0 .4rem; font-size: 1.4rem; border-bottom: 2px solid #050505; display: flex; justify-content: space-between; font-weight: 400; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li button { width: 100%; border: 0; border-bottom: 1px solid #0505053a; background: none; text-align: left; padding: .35rem .2rem; font-size: 1.1rem; text-transform: none; display: flex; gap: .7rem; }
+  li button span:first-child { width: 1.2em; flex: none; }
+  li .tag { margin-left: auto; align-self: center; border-width: 1px; padding: 0 .4em; font-size: .8em; text-transform: uppercase; font-weight: 400; }
+  li button[aria-current=true] { font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><b>Thumb voice booth</b><div class="bar"><i id="progress"></i></div><span id="count"></span></header>
+  <div class="parts" id="parts" role="group" aria-label="Who's recording?">
+    <span>Who's recording?</span>
+    <button type="button" data-part="good" disabled>Good thumb</button>
+    <button type="button" data-part="bad" disabled>Bad thumb</button>
+    <button type="button" data-part="both" disabled>Both at once</button>
+  </div>
+  <section class="stage" id="stage">
+    <div id="who" class="tag"></div>
+    <div id="cue" aria-live="assertive"></div>
+    <p id="before"></p>
+    <p id="line"></p>
+    <div id="note"></div>
+    <div class="meter" aria-hidden="true"><i id="level"></i></div>
+  </section>
+  <div class="buttons" id="buttons"></div>
+  <p id="message" role="status"></p>
+  <div class="options" id="options" hidden>
+    <label>Mic <select id="mic"></select></label>
+    <label><input type="checkbox" id="hands" /> Hands-free: go straight on to the next line</label>
+  </div>
+  <section id="list"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const COUNT_FROM = 3, PRE_ROLL = 0.25, QUIET_AFTER = 1.4, GIVE_UP = 8, LONGEST = 20;
+let lines = [], at = 0, state = "off", ctx, node, stream, floor = 0.004, run = 0, player = null;
+const NAMES = { good: "Good thumb", bad: "Bad thumb", both: "Both at once" };
+const saved = localStorage.getItem("part");
+let part = saved in NAMES ? saved : "good"; // whose lines are being recorded
+let chunks = [], total = 0, rec = null; // samples kept while recording
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const say = (text) => { $("message").textContent = text; };
+const button = (text, key, act, main) => { const b = el("button", { type: "button", onclick: act, className: main ? "main" : "" }, text); if (key) b.append(el("kbd", {}, key)); return b; };
+
+const inPart = (l) => l.who === part;
+/** The part's lines, as places in `lines`. */
+const mine = () => [...lines.keys()].filter((i) => inPart(lines[i]));
+const firstLeft = () => mine().find((i) => !lines[i].done) ?? mine()[0];
+function choose(to) {
+  if (to === part) return;
+  part = to; localStorage.setItem("part", part);
+  if (!inPart(lines[at])) at = firstLeft();
+  idle();
+}
+
+function draw() {
+  const own = lines.filter(inPart), line = lines[at], done = own.filter((l) => l.done).length, busy = ["count", "rec", "saving"].includes(state);
+  $("count").textContent = `${done} of ${own.length} done`;
+  $("progress").style.width = `${(done / own.length) * 100}%`;
+  for (const b of $("parts").querySelectorAll("button")) { b.disabled = busy; b.setAttribute("aria-pressed", b.dataset.part === part); }
+  $("who").textContent = NAMES[line.who];
+  $("who").className = `tag ${line.who}`;
+  $("before").hidden = !line.cue;
+  $("before").replaceChildren(line.cueWho === "bad" ? "She says: " : "He says: ", el("span", {}, `“${line.cue}”`));
+  $("line").replaceChildren(...(line.at ? ["good", "bad"].map((w) => el("span", { className: "half" }, el("span", { className: `tag ${w}` }, w), line.at[w])) : [line.text]));
+  $("note").textContent = `${line.note}${line.done && !busy ? " · recorded" : ""}`;
+  $("stage").classList.toggle("live", state === "rec");
+  if (!busy) cue(state === "off" ? "" : state === "done" ? "Got it!" : "Ready?");
+  const b = $("buttons");
+  b.replaceChildren(...(
+    state === "off" ? [button("Turn on the microphone", "", mic, true)]
+    : state === "count" ? [button("Stop", "Esc", cancel)]
+    : state === "rec" ? [button("I'm done", "Space", finish, true), button("Start over", "R", go)]
+    : state === "saving" ? []
+    : state === "done" ? [button("Next line", "Space", next, true), button("Do it again", "R", go), button("Listen", "P", play)]
+    : [button(line.done ? "Record again" : "Record", "Space", go, true), ...(line.done ? [button("Listen", "P", play)] : []), button("Back", "←", () => move(-1)), button("Skip", "→", () => move(1))]
+  ));
+  const groups = [...new Set(own.map((l) => l.group))];
+  $("list").replaceChildren(...groups.flatMap((g) => {
+    const these = own.filter((l) => l.group === g);
+    return [el("h2", {}, el("span", {}, g), el("span", {}, `${these.filter((l) => l.done).length}/${these.length}`)),
+      el("ol", {}, ...these.map((l) => { const i = lines.indexOf(l); const x = el("button", { type: "button", disabled: busy, onclick: () => { at = i; idle(); scrollTo({ top: 0, behavior: "smooth" }); } }, el("span", {}, l.done ? "✓" : "·"), l.text, el("span", { className: `tag ${l.who}` }, l.who)); x.setAttribute("aria-current", i === at); return el("li", {}, x); }))];
+  }));
+}
+function cue(text) { $("cue").textContent = text; $("cue").className = text.length > 1 ? "word" : ""; }
+function idle() { run++; rec = null; stopPlaying(); state = ctx ? "ready" : "off"; say(""); draw(); }
+function move(by) { const m = mine(); at = m[(m.indexOf(at) + by + m.length) % m.length]; idle(); }
+
+async function mic() {
+  try {
+    await listen();
+    const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    $("mic").replaceChildren(...list.map((d, i) => el("option", { value: d.deviceId }, d.label || `Microphone ${i + 1}`)));
+    const used = stream.getAudioTracks()[0].getSettings().deviceId; if (used) $("mic").value = used;
+    $("options").hidden = false;
+    idle();
+    say("Say something: the bar should move. Then press Record.");
+  } catch (e) { say(e.name === "NotAllowedError" ? "The microphone is blocked. Allow it by the address bar, then try again." : "No microphone found. Plug one in, then try again."); }
+}
+async function listen(deviceId) {
+  // the browser's own clean-up chops the starts of words, so it's all off
+  const fresh = await navigator.mediaDevices.getUserMedia({ audio: { ...(deviceId && { deviceId: { exact: deviceId } }), channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = fresh;
+  if (!ctx) {
+    ctx = new AudioContext();
+    const code = `registerProcessor("tap", class extends AudioWorkletProcessor { process([i]) { if (i[0]) this.port.postMessage(i[0].slice()); return true; } })`;
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+  }
+  await ctx.resume();
+  node?.disconnect();
+  node = new AudioWorkletNode(ctx, "tap");
+  node.port.onmessage = (e) => hear(e.data);
+  ctx.createMediaStreamSource(stream).connect(node);
+  stream.getAudioTracks()[0].onended = () => { ctx = ctx && null; idle(); say("The microphone was unplugged."); };
+}
+
+let shown = 0, block = [], blockSize = 0;
+const quiet = [];
+function hear(samples) {
+  chunks.push(samples); total += samples.length;
+  if (!rec) while (total - chunks[0].length > ctx.sampleRate * PRE_ROLL) total -= chunks.shift().length; // only the last moment
+  block.push(samples); blockSize += samples.length;
+  if (blockSize < ctx.sampleRate * 0.02) return;
+  let sum = 0; for (const s of block) for (const x of s) sum += x * x;
+  const rms = Math.sqrt(sum / blockSize); block = []; blockSize = 0;
+  shown = Math.max(rms, shown * 0.85);
+  $("level").style.width = `${Math.min(100, Math.max(0, (20 * Math.log10(shown + 1e-6) + 60) * 1.8))}%`;
+  if (state === "count") quiet.push(rms);
+  if (!rec) return;
+  const now = total / ctx.sampleRate;
+  if (rms > rec.gate) { rec.loud++; if (rec.loud >= 3) { rec.from ??= now - 0.06; rec.to = now; } } else rec.loud = 0;
+  if (rec.to && now - rec.to > QUIET_AFTER) finish();
+  else if (!rec.to && now > GIVE_UP + PRE_ROLL) { idle(); say("I didn't hear anything. Check the microphone and try again."); }
+  else if (now > LONGEST) finish();
+}
+function tick(high) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.frequency.value = high ? 880 : 587; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.1);
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function go() {
+  if (!ctx) return;
+  stopPlaying(); rec = null; const turn = ++run;
+  state = "count"; say(""); quiet.length = 0; draw();
+  for (let n = COUNT_FROM; n > 0; n--) { cue(String(n)); tick(n === 1); await wait(1000); if (run !== turn) return; }
+  // the room's own noise, measured in the countdown (its middle value, so the ticks don't count)
+  quiet.sort((a, b) => a - b); floor = quiet[quiet.length >> 1] ?? 0.004;
+  rec = { gate: Math.max(lines[at].whisper ? 0.004 : 0.008, floor * 3), loud: 0, from: null, to: null };
+  state = "rec"; draw(); cue(lines[at].at ? "Both speak!" : "Speak!");
+}
+function cancel() { idle(); }
+async function finish() {
+  if (state !== "rec") return;
+  const r = rec, all = new Float32Array(total), rate = ctx.sampleRate; let o = 0;
+  for (const c of chunks) { all.set(c, o); o += c.length; }
+  rec = null; run++;
+  if (!r.to) { idle(); return say("I didn't hear anything. Try again, a bit closer to the microphone."); }
+  const line = lines[at]; state = "saving"; draw(); cue("Saving…");
+  let peak = 0; for (const x of all) peak = Math.max(peak, Math.abs(x));
+  const from = Math.max(0, r.from - 0.15), to = Math.min(all.length / rate, r.to + 0.3);
+  try {
+    const res = await fetch(`/take?id=${line.id}&from=${from}&to=${to}`, { method: "POST", body: wav(all, rate) });
+    if (!res.ok) throw new Error(await res.text());
+    line.done = true; state = "done"; draw();
+    if (peak > 0.98) say("That was very loud and may crackle. Sit back a little and do it again if it sounds rough.");
+    const turn = run; await play();
+    if ($("hands").checked && run === turn && state === "done") { await wait(500); if (run === turn) next(); }
+  } catch (e) { state = "ready"; draw(); say(`Couldn't save that one: ${e.message}`); }
+}
+function next() {
+  const m = mine(), here = m.indexOf(at);
+  const after = [...m.slice(here + 1), ...m.slice(0, here + 1)].find((i) => !lines[i].done);
+  if (after === undefined) { idle(); cue("That's a wrap!"); return say(`Every ${part === "both" ? "both-at-once" : `${part} thumb`} line is recorded. Pick any line below to redo it.`); }
+  at = after; go();
+}
+function stopPlaying() { if (player) { player.pause(); player.onended?.(); player = null; } }
+function play() {
+  stopPlaying(); const line = lines[at]; if (!line.done) return;
+  return new Promise((r) => { player = new Audio(`/clip?id=${line.id}&t=${Date.now()}`); player.onended = r; player.play().catch(r); });
+}
+function wav(samples, rate) {
+  const v = new DataView(new ArrayBuffer(44 + samples.length * 2)); const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  s(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); s(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, samples.length * 2, true);
+  samples.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return v.buffer;
+}
+$("mic").onchange = async (e) => { await listen(e.target.value).catch(() => say("That microphone didn't start.")); idle(); };
+for (const b of $("parts").querySelectorAll("button")) b.onclick = () => { b.blur(); choose(b.dataset.part); };
+// give the keys back to the booth, so Space records instead of unticking the box
+for (const id of ["mic", "hands"]) $(id).addEventListener("change", (e) => e.target.blur());
+addEventListener("keydown", (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches("select, input")) return;
+  const act = { off: { " ": mic }, ready: { " ": go, p: play, ArrowLeft: () => move(-1), ArrowRight: () => move(1) }, count: { Escape: cancel, " ": () => {} }, rec: { " ": finish, r: go, Escape: cancel }, saving: { " ": () => {} }, done: { " ": next, r: go, p: play, ArrowLeft: () => move(-1), ArrowRight: () => move(1) } }[state][e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (act) { e.preventDefault(); document.activeElement?.blur(); act(); }
+});
+fetch("/lines").then((r) => r.json()).then((l) => { lines = l; at = firstLeft(); draw(); });
+</script>
+</body>
+</html>

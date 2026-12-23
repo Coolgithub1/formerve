@@ -28,7 +28,7 @@ export function DecisionButton({ decision, enabled, chosen, onDecide, className 
         disabled={!enabled}
         data-chosen={chosen}
         onClick={() => onDecide(decision)}
-        data-perch="button"
+        data-seat={decision}
         className="flex h-20 w-20 items-center justify-center border-2 border-ink bg-sheet text-4xl transition-all duration-150 enabled:cursor-pointer enabled:hover:bg-ink enabled:hover:text-sheet disabled:cursor-not-allowed data-[chosen=true]:scale-110 data-[chosen=true]:bg-ink data-[chosen=true]:text-sheet"
       >
         {v.icon}
@@ -36,10 +36,6 @@ export function DecisionButton({ decision, enabled, chosen, onDecide, className 
       <span className="text-lg leading-none max-sm:hidden">
         {v.label} <kbd className="ml-1 border border-ink px-1.5 text-base">{v.key}</kbd>
       </span>
-      {/* phones have no dislike button to explain itself */}
-      {decision === "like" && (
-        <span className="border border-ink bg-sheet px-2 pt-0.5 text-base leading-tight whitespace-nowrap sm:hidden">Not for you? Scroll up</span>
-      )}
     </div>
   );
 }

@@ -10,7 +10,8 @@
     "simulate": "tsx tests/algorithm/simulate.ts",
     "autotag": "tsx tools/autotag/autotag.ts",
     "autotag:merge": "tsx tools/autotag/merge.ts",
-    "eyes:build": "tsx tools/eyes/build.ts"
+    "eyes:build": "tsx tools/eyes/build.ts",
+    "voice": "tsx tools/voice/server.ts --open"
   },
   "dependencies": {
     "next": "^15.3.0",

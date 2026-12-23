@@ -67,7 +67,7 @@ export default function FeedPage() {
         <DecisionButton decision="dislike" className="max-sm:sr-only" enabled={canDecide} chosen={exiting === "dislike"} onDecide={flick} />
 
         <div
-          data-keep-clear
+          data-keep-clear="reel"
           {...scrollOn}
           className="relative aspect-[9/16] h-[min(78vh,750px)] overflow-hidden border-2 border-ink bg-sheet text-2xl max-sm:fixed max-sm:inset-0 max-sm:aspect-auto max-sm:h-auto max-sm:touch-none max-sm:border-0 max-sm:bg-ink max-sm:text-sheet md:portrait:h-[min(58vh,1100px)]"
         >
@@ -99,6 +99,16 @@ export default function FeedPage() {
         </div>
 
         <DecisionButton decision="like" className="max-sm:fixed max-sm:bottom-[max(0.9rem,env(safe-area-inset-bottom))] max-sm:left-1/2 max-sm:z-20 max-sm:-translate-x-1/2" enabled={canDecide} chosen={exiting === "like"} onDecide={flick} />
+
+        {/* phones have no dislike button, so a sign says how; the lady sits on it */}
+        <p
+          data-seat="dislike"
+          className="pointer-events-none fixed bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-3 z-20 border-2 border-ink bg-sheet px-2 pt-1 pb-0.5 text-center text-base leading-tight sm:hidden"
+        >
+          Not for you?
+          <br />
+          Scroll up
+        </p>
 
         <div className="hidden lg:landscape:block">{livePanel()}</div>
       </div>

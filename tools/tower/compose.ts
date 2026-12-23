@@ -7,18 +7,22 @@
 //   public/tower/thumb.png, thumb-open.png, mustache.png  him at full size (coat closed and
 //                           coat open) with his mustache as its own layer:
 //                           the page draws these itself for the close-up, and moves the mustache
+//   public/tower/lady.png, lady-mouth.png  the bad thumb at full size, and her mouth open, as a
+//                           layer the page fades in and out while she talks
+//   src/components/tower/ladyRect.json  where she perches, and her face and mouth
 //   src/components/tower/thumbRect.json  where the thumb ended up, his face, and the mustache's
 //                           pivot, for clicking him and zooming onto his face
 //
 //   npx tsx tools/tower/compose.ts
 //
 // Sources: tools/tower/room-source.jpg (1024×1024), and tools/tower/thumb-source.jpg and
-// thumb-open-source.jpg (the thumb on white, coat closed and open).
+// thumb-open-source.jpg (the thumb on white, coat closed and open); lady-source.jpg and
+// lady-talking-source.jpg (her on white, mouth closed and open, otherwise the same).
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
-import { CIRCLE, DEPTH, DESK, POST, ROOM, SEAT, STOOL, THUMB_HEIGHT } from "../../src/components/tower/towerScene";
+import { CIRCLE, DEPTH, DESK, LADY_HEIGHT, PERCH, POST, ROOM, SEAT, STOOL, THUMB_HEIGHT } from "../../src/components/tower/towerScene";
 
 const ROOM_SRC = "tools/tower/room-source.jpg";
 const THUMB_SRC = "tools/tower/thumb-source.jpg";
@@ -33,6 +37,16 @@ const THUMB_GAIN = 0.82;
 const MUSTACHE_SRC = { x0: 344, y0: 328, x1: 522, y1: 394 };
 const MUSTACHE_PIVOT_SRC = { x: 432, y: 352 };
 const FACE_SRC = { x: 432, y: 330 };
+
+const LADY_SRC = "tools/tower/lady-source.jpg";
+const LADY_TALKING_SRC = "tools/tower/lady-talking-source.jpg";
+/** Brighter than him: her hair should shine. */
+const LADY_GAIN = 0.92;
+/** In her photo: the middle of her body, of her face, of her lips, and of her lashes. */
+const LADY_MIDDLE = 432;
+const LADY_FACE_SRC = { x: 432, y: 325 };
+const LADY_LIPS_SRC = { x: 432, y: 406, rx: 74, ry: 46 };
+const LADY_LASHES_SRC = { x: 434, y: 262 };
 
 function readRgb(path: string) {
   const probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", path])
@@ -297,7 +311,135 @@ for (let dy = 0; dy < dh; dy++) {
   }
 }
 
+// ---------- the lady: cut out, with the white taken out of her stray hairs ----------
+// Her blonde curls end in wisps thinner than a pixel, so a hard cut-out would leave a white
+// fringe: near her outline, how white a pixel is gives its alpha, and the white is taken out of
+// its colour. (Hair and fur are never white: their blue is far below the paper's.)
+const lady = readRgb(LADY_SRC);
+const talking = readRgb(LADY_TALKING_SRC);
+if (talking.width !== lady.width || talking.height !== lady.height) throw new Error("the two lady photos should be the same size");
+const LW = lady.width;
+const LH = lady.height;
+const PAPER = 252;
+const ladyAlpha = new Float32Array(LW * LH).fill(1);
+{
+  const low = (i: number) => Math.min(lady.data[i * 3], lady.data[i * 3 + 1], lady.data[i * 3 + 2]);
+  const bg = new Uint8Array(LW * LH);
+  const queue: number[] = [];
+  for (let y = 0; y < LH; y++) {
+    for (let x = 0; x < LW; x++) {
+      // from the edges, and from the gaps between her curls (white inside her face is her nail)
+      if (x === 0 || y === 0 || x === LW - 1 || y === LH - 1 || ((x < 330 || x > 535) && y < 640)) queue.push(y * LW + x);
+    }
+  }
+  while (queue.length) {
+    const i = queue.pop()!;
+    if (bg[i] || low(i) < 243) continue;
+    bg[i] = 1;
+    const x = i % LW;
+    if (x > 0) queue.push(i - 1);
+    if (x < LW - 1) queue.push(i + 1);
+    if (i >= LW) queue.push(i - LW);
+    if (i < LW * (LH - 1)) queue.push(i + LW);
+  }
+  const near = boxBlur(Float32Array.from(bg), LW, LH, 6);
+  for (let i = 0; i < LW * LH; i++) {
+    if (bg[i]) ladyAlpha[i] = 0;
+    else if (near[i] > 0) {
+      // what she is like just inside here: the darkest nearby pixel (for hair, halfway to its shine)
+      let dark = 185;
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) dark = Math.min(dark, low(clamp(i + dy * LW + dx, 0, LW * LH - 1)));
+      if (i < 560 * LW) dark = (dark + 185) / 2;
+      ladyAlpha[i] = clamp((PAPER - 5 - low(i)) / (PAPER - 5 - dark));
+    }
+  }
+}
+const ladyBox = { left: LW, right: 0, top: LH, bottom: 0 };
+for (let i = 0; i < LW * LH; i++) {
+  if (ladyAlpha[i] < 0.3) continue;
+  const x = i % LW;
+  const y = (i - x) / LW;
+  ladyBox.left = Math.min(ladyBox.left, x - 3);
+  ladyBox.right = Math.max(ladyBox.right, x + 3);
+  ladyBox.top = Math.min(ladyBox.top, y - 3);
+  ladyBox.bottom = Math.max(ladyBox.bottom, y + 3);
+}
+const lw = ladyBox.right - ladyBox.left + 1;
+const lh = ladyBox.bottom - ladyBox.top + 1;
+const ladyTone = (data: Buffer, i: number, a: number) => {
+  const c = [0, 1, 2].map((k) => clamp((data[i * 3 + k] - (1 - a) * PAPER) / Math.max(a, 0.12), 0, 255));
+  const l = lum(c[0], c[1], c[2]) * LADY_GAIN;
+  return [clamp(l * tint[0], 0, 255), clamp(l * tint[1], 0, 255), clamp(l * tint[2], 0, 255)];
+};
+const ladyPng = new PNG({ width: lw, height: lh });
+const mouthPng = new PNG({ width: lw, height: lh });
+for (let y = 0; y < lh; y++) {
+  for (let x = 0; x < lw; x++) {
+    const sx = ladyBox.left + x;
+    const sy = ladyBox.top + y;
+    const i = sy * LW + sx;
+    const o = (y * lw + x) * 4;
+    ladyTone(lady.data, i, ladyAlpha[i]).forEach((v, k) => (ladyPng.data[o + k] = Math.round(v)));
+    ladyPng.data[o + 3] = Math.round(ladyAlpha[i] * 255);
+    // the open mouth: an oval with a soft edge
+    const d = Math.hypot((sx - LADY_LIPS_SRC.x) / LADY_LIPS_SRC.rx, (sy - LADY_LIPS_SRC.y) / LADY_LIPS_SRC.ry);
+    const a = clamp((1 - d) / 0.18);
+    if (a <= 0) continue;
+    ladyTone(talking.data, i, 1).forEach((v, k) => (mouthPng.data[o + k] = Math.round(v)));
+    mouthPng.data[o + 3] = Math.round(a * 255);
+  }
+}
+writeFileSync("public/tower/lady.png", PNG.sync.write(ladyPng));
+writeFileSync("public/tower/lady-mouth.png", PNG.sync.write(mouthPng));
+const ladyScale = LADY_HEIGHT / lh;
+const ladyX = PERCH.x - (LADY_MIDDLE - ladyBox.left) * ladyScale;
+const ladyY = PERCH.y - LADY_HEIGHT;
+const ladyPoint = (p: { x: number; y: number }) => ({ u: (p.x - ladyBox.left) / lw, v: (p.y - ladyBox.top) / lh });
+writeFileSync(
+  "src/components/tower/ladyRect.json",
+  JSON.stringify(
+    {
+      // where lady.png and lady-mouth.png go in the room
+      layer: { x: ladyX, y: ladyY, width: lw * ladyScale, height: LADY_HEIGHT },
+      // the middle of her face, in room pixels: where the close-up zooms to
+      face: { x: ladyX + (LADY_FACE_SRC.x - ladyBox.left) * ladyScale, y: ladyY + (LADY_FACE_SRC.y - ladyBox.top) * ladyScale },
+      // as fractions of the layer
+      middle: ladyPoint({ x: LADY_MIDDLE, y: 0 }).u,
+      mouth: ladyPoint(LADY_LIPS_SRC),
+      lashes: ladyPoint(LADY_LASHES_SRC),
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(`wrote public/tower/lady.png and lady-mouth.png (${lw}×${lh})`);
+/** Her alpha and colour over one room pixel (the mean of what it covers; colour premultiplied). */
+function ladyAt(x: number, y: number) {
+  const sum = [0, 0, 0, 0];
+  const x0 = (x - ladyX) / ladyScale;
+  const y0 = (y - ladyY) / ladyScale;
+  let n = 0;
+  for (let sy = Math.floor(y0); sy < y0 + 1 / ladyScale; sy++) {
+    for (let sx = Math.floor(x0); sx < x0 + 1 / ladyScale; sx++) {
+      n++;
+      if (sx < 0 || sy < 0 || sx >= lw || sy >= lh) continue;
+      const o = (sy * lw + sx) * 4;
+      const a = ladyPng.data[o + 3] / 255;
+      for (let c = 0; c < 3; c++) sum[c] += ladyPng.data[o + c] * a;
+      sum[3] += a;
+    }
+  }
+  return sum.map((v) => v / n);
+}
+
 const out = Buffer.from(room.data);
+for (let y = Math.floor(ladyY); y <= PERCH.y; y++) {
+  for (let x = Math.floor(ladyX); x <= ladyX + lw * ladyScale; x++) {
+    const [cr, cg, cb, a] = ladyAt(x, y);
+    const d = (y * RW + x) * 3;
+    [cr, cg, cb].forEach((v, c) => (out[d + c] = Math.round(clamp(v + out[d + c] * (1 - a), 0, 255))));
+  }
+}
 for (let dy = 0; dy < dh; dy++) {
   for (let dx = 0; dx < dw; dx++) {
     const x = ox + dx;
@@ -343,9 +485,12 @@ const DH = RH / 2;
 const desk = DESK.map(parse);
 const stool = parse(STOOL);
 const post = parse(POST);
-/** How near each spot is, with him (coat closed or open) in it. */
+/** How near each spot of the room is (red). Where she is goes in green, and where he is (coat closed
+ * or open) in blue, so the page can move them about and keep them in focus. */
 function depthMap(figure: (x: number, y: number) => boolean, file: string) {
 const depth = new Float32Array(DW * DH);
+const her = new Float32Array(DW * DH);
+const him = new Float32Array(DW * DH);
 for (let j = 0; j < DH; j++) {
   for (let i = 0; i < DW; i++) {
     const x = i * 2 + 1;
@@ -366,17 +511,22 @@ for (let j = 0; j < DH; j++) {
     }
     if (desk.some((poly) => inPolygon(x, y, poly))) n = DEPTH.desk;
     if (inPolygon(x, y, stool)) n = DEPTH.stool;
-    if (figure(x, y)) n = DEPTH.thumb;
+    if (figure(x, y)) him[j * DW + i] = 1;
+    if (ladyAt(x, y)[3] > 0.5) her[j * DW + i] = 1;
     if (inPolygon(x, y, post)) n = DEPTH.post;
     depth[j * DW + i] = n;
   }
 }
 // two passes of box blur (close to a gaussian): the blur eases in across an edge, never a step
 const soft = boxBlur(boxBlur(depth, DW, DH, 4), DW, DH, 4);
+const softHer = boxBlur(boxBlur(her, DW, DH, 3), DW, DH, 3);
+const softHim = boxBlur(boxBlur(him, DW, DH, 3), DW, DH, 3);
 const png = new PNG({ width: DW, height: DH });
 for (let i = 0; i < DW * DH; i++) {
   const v = Math.round(clamp(soft[i]) * 255);
-  png.data[i * 4] = png.data[i * 4 + 1] = png.data[i * 4 + 2] = v;
+  png.data[i * 4] = v;
+  png.data[i * 4 + 2] = Math.round(clamp(softHim[i] * 1.3) * 255);
+  png.data[i * 4 + 1] = Math.round(clamp(softHer[i] * 1.3) * 255);
   png.data[i * 4 + 3] = 255;
 }
 writeFileSync(file, PNG.sync.write(png));

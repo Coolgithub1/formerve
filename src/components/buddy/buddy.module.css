@@ -17,6 +17,7 @@
 }
 .bubble {
   position: absolute;
+  z-index: 1; /* over the other one's hat */
 }
 
 .watcher {
@@ -33,6 +34,10 @@
 }
 .mustache {
   position: absolute;
+}
+.watcher > .mouth {
+  position: absolute;
+  filter: none;
 }
 .mustache img {
   position: absolute;

@@ -12,6 +12,11 @@ export const SEAT = { x: 576, y: 645 };
 /** The thumb's height on the stool, from the coat hem to the top of the hat, in room pixels. */
 export const THUMB_HEIGHT = 205;
 
+/** Where the bad thumb (the lady in the fur coat) perches: on the stair's handrail, beside him. */
+export const PERCH = { x: 690, y: 641 };
+/** Her height, from the bottom of the thumb to the top of her hair, in room pixels. */
+export const LADY_HEIGHT = 207;
+
 /**
  * Nearness (0 = far, 1 = nearest) of the things the depth map paints over the room's general
  * shape. Outside the windows is 0; the room's walls and ceiling about 0.42.
